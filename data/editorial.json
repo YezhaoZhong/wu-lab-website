@@ -1,0 +1,32 @@
+{
+  "selectedResearch": ["spark-seq", "apt-seq", "blocker-selex"],
+  "selectedImages": {
+    "apt-seq": "assets/publications/selected/apt-seq-abstract.png",
+    "spark-seq": "assets/publications/selected/spark-seq-summary.png"
+  },
+  "activityCategories": {"1":"gatherings","2":"gatherings","3":"community","4":"community","5":"community","6":"community","7":"graduation","8":"community","9":"community","10":"gatherings"},
+  "news": {
+    "shift-001-study-launch": {"category":"conferences","important":true},
+    "team-excellent-assessment-2025": {"category":"annual-review","important":false},
+    "science-contribution-award-2025": {"category":"awards","important":false},
+    "paper-accepted-angewandte-2025": {"category":"research","important":false},
+    "paper-accepted-science-2025": {"category":"research","important":false},
+    "paper-accepted-advanced-science-2025": {"category":"research","important":false},
+    "yue-zhao-nsfc-young-scientist-2025": {"category":"awards","important":false},
+    "lu-guo-nsfc-young-scientist-2025": {"category":"awards","important":false},
+    "tongqing-li-science-outreach-2025": {"category":"awards","important":false},
+    "tongqing-li-science-star-2024": {"category":"awards","important":false},
+    "cas-red-banner-holder-qin-wu": {"category":"awards","important":false},
+    "tongqing-li-outstanding-student-2024": {"category":"awards","important":false},
+    "sheyu-zhang-tju-innovation-award-2024": {"category":"awards","important":false},
+    "outstanding-young-talent-qin-wu": {"category":"awards","important":false},
+    "liyan-fei-outstanding-student-2023": {"category":"awards","important":false},
+    "xueying-liu-zhejiang-postdoc-funding": {"category":"awards","important":false},
+    "women-in-science-2026": {"category":"activities","important":false},
+    "iupac-breakfast-hangzhou-2026": {"category":"conferences","important":false},
+    "women-in-science-2025": {"category":"activities","important":false},
+    "iupac-breakfast-hangzhou-2025": {"category":"conferences","important":false},
+    "graduation-memories-2023": {"category":"graduation","important":false},
+    "women-in-science-2024": {"category":"activities","important":false}
+  }
+}

@@ -10,11 +10,11 @@
         }
       ],
       "en": {
-        "body": "<p>The study develops an energy-interception strategy to improve conversion of reactive-oxygen-species chemical energy into light, and explores luminescence-based monitoring of tumor-treatment responses in experimental models.</p><p><a class=\"paper-link\" href=\"https://doi.org/10.1002/anie.202517880\" target=\"_blank\" rel=\"noopener\">Read the paper ↗</a></p>",
+        "body": "<p>The study develops an energy-interception strategy to improve conversion of reactive-oxygen-species chemical energy into light, and explores luminescence-based monitoring of tumor-treatment responses in experimental models.</p><p><a class=\"paper-link\" href=\"https://doi.org/10.1002/anie.202517880\" target=\"_blank\" rel=\"noopener\">Read the paper</a></p>",
         "summary": "An energy-interception strategy enhances ultrasound-induced luminescence for monitoring experimental tumor treatment."
       },
       "zh": {
-        "body": "<p>研究提出能量拦截策略，提高活性氧化学能向光信号的转化效率，并在实验模型中探索以发光信号监测肿瘤治疗反应。</p><p><a class=\"paper-link\" href=\"https://doi.org/10.1002/anie.202517880\" target=\"_blank\" rel=\"noopener\">阅读论文 ↗</a></p>",
+        "body": "<p>研究提出能量拦截策略，提高活性氧化学能向光信号的转化效率，并在实验模型中探索以发光信号监测肿瘤治疗反应。</p><p><a class=\"paper-link\" href=\"https://doi.org/10.1002/anie.202517880\" target=\"_blank\" rel=\"noopener\">阅读论文</a></p>",
         "summary": "通过能量拦截增强超声诱导发光，探索肿瘤治疗过程的实时监测。"
       },
       "image": "assets/news/angewandte-ultrasound-luminescence.png",
@@ -34,11 +34,11 @@
         }
       ],
       "en": {
-        "body": "<p>SPARK-seq integrates single-cell mRNA and aptamer sequencing with CRISPR-based surface-protein perturbations to connect aptamers with their targets and characterize dissociation kinetics, supporting aptamer selection and variant design.</p><p><a class=\"paper-link\" href=\"https://doi.org/10.1126/science.adv6127\" target=\"_blank\" rel=\"noopener\">Read the paper ↗</a></p>",
+        "body": "<p>SPARK-seq integrates single-cell mRNA and aptamer sequencing with CRISPR-based surface-protein perturbations to connect aptamers with their targets and characterize dissociation kinetics, supporting aptamer selection and variant design.</p><p><a class=\"paper-link\" href=\"https://doi.org/10.1126/science.adv6127\" target=\"_blank\" rel=\"noopener\">Read the paper</a></p>",
         "summary": "SPARK-seq combines single-cell sequencing and CRISPR perturbations to map aptamer targets and profile binding kinetics."
       },
       "zh": {
-        "body": "<p>SPARK-seq 将单细胞转录组、适体测序与 CRISPR 细胞表面蛋白扰动结合，在同一次实验中解析适体与靶蛋白的对应关系及解离动力学，为适体筛选和变体设计提供依据。</p><p><a class=\"paper-link\" href=\"https://doi.org/10.1126/science.adv6127\" target=\"_blank\" rel=\"noopener\">阅读论文 ↗</a></p>",
+        "body": "<p>SPARK-seq 将单细胞转录组、适体测序与 CRISPR 细胞表面蛋白扰动结合，在同一次实验中解析适体与靶蛋白的对应关系及解离动力学，为适体筛选和变体设计提供依据。</p><p><a class=\"paper-link\" href=\"https://doi.org/10.1126/science.adv6127\" target=\"_blank\" rel=\"noopener\">阅读论文</a></p>",
         "summary": "SPARK-seq 整合单细胞测序与 CRISPR 扰动，高通量识别适体靶标并解析结合动力学。"
       },
       "image": "assets/publications/covers-subfigure/luo-et-al-2026-spark-seq-a-high-throughput-platform-for-aptamer.png",
@@ -59,11 +59,11 @@
         }
       ],
       "en": {
-        "body": "<p>The study links basal interferon signaling to PRMT5-inhibitor sensitivity in triple-negative breast cancer and evaluates olaparib plus PRMT5 inhibition in cells, patient-derived organoids and animal models.</p><p><a class=\"paper-link\" href=\"https://doi.org/10.1002/advs.202505787\" target=\"_blank\" rel=\"noopener\">Read the paper ↗</a></p>",
+        "body": "<p>The study links basal interferon signaling to PRMT5-inhibitor sensitivity in triple-negative breast cancer and evaluates olaparib plus PRMT5 inhibition in cells, patient-derived organoids and animal models.</p><p><a class=\"paper-link\" href=\"https://doi.org/10.1002/advs.202505787\" target=\"_blank\" rel=\"noopener\">Read the paper</a></p>",
         "summary": "Preclinical TNBC models link interferon signaling to PRMT5-inhibitor sensitivity and support a combination-treatment strategy."
       },
       "zh": {
-        "body": "<p>研究发现基础干扰素信号与三阴性乳腺癌模型对 PRMT5 抑制的敏感性相关，并在细胞、患者来源类器官及动物模型中评估了奥拉帕利与 PRMT5 抑制剂的联合抗肿瘤作用。</p><p><a class=\"paper-link\" href=\"https://doi.org/10.1002/advs.202505787\" target=\"_blank\" rel=\"noopener\">阅读论文 ↗</a></p>",
+        "body": "<p>研究发现基础干扰素信号与三阴性乳腺癌模型对 PRMT5 抑制的敏感性相关，并在细胞、患者来源类器官及动物模型中评估了奥拉帕利与 PRMT5 抑制剂的联合抗肿瘤作用。</p><p><a class=\"paper-link\" href=\"https://doi.org/10.1002/advs.202505787\" target=\"_blank\" rel=\"noopener\">阅读论文</a></p>",
         "summary": "在三阴性乳腺癌临床前模型中，研究干扰素信号与 PRMT5 抑制敏感性的关系，并探索联合治疗。"
       },
       "image": "assets/news/prmt5-olaparib-figure4-i-o.png",
@@ -105,7 +105,7 @@
       "zh": {
         "body": "<p>郭璐博士获批国家自然科学基金青年项目。</p>"
       },
-      "image": "assets/minds/people/lu-guo.webp",
+      "image": "assets/story/people/lu-guo.webp",
       "imageFit": "portrait",
       "caption": {
         "en": "Portrait supplied by the lab; not an award-ceremony photograph.",
@@ -128,7 +128,7 @@
       "zh": {
         "body": "<p>吴芩老师获评中国科学院三八红旗手先进个人。</p>"
       },
-      "image": "assets/minds/pi/qin-wu.webp",
+      "image": "assets/story/pi/qin-wu.webp",
       "imageFit": "portrait",
       "caption": {
         "en": "Portrait supplied by the lab; not an award-ceremony photograph.",
@@ -151,7 +151,7 @@
       "zh": {
         "body": "<p>李同庆同学获中国科学院上海分院团委 2024 年度“科苑优秀学子”奖。</p>"
       },
-      "image": "assets/minds/people/tongqing-li.jpg",
+      "image": "assets/story/people/tongqing-li.jpg",
       "imageFit": "portrait",
       "caption": {
         "en": "Portrait supplied by the lab; not an award-ceremony photograph.",
@@ -175,7 +175,7 @@
         "body": "<p>吴芩老师获评中国科学院上海分院杰出青年人才。</p>"
       },
       "date": "2024-11-04",
-      "image": "assets/minds/pi/qin-wu.webp",
+      "image": "assets/story/pi/qin-wu.webp",
       "imageFit": "portrait",
       "caption": {
         "en": "Portrait supplied by the lab; not an award-ceremony photograph.",
@@ -198,7 +198,7 @@
       "zh": {
         "body": "<p>张舍予同学获 2024 年天津大学科技创新先进个人。</p>"
       },
-      "image": "assets/minds/people/sheyu-zhang.webp",
+      "image": "assets/story/people/sheyu-zhang.webp",
       "imageFit": "portrait",
       "caption": {
         "en": "Portrait supplied by the lab; not an award-ceremony photograph.",
@@ -222,7 +222,7 @@
         "body": "<p>刘雪莹博士获浙江省博士后择优资助项目。</p>"
       },
       "date": "2023-08-01",
-      "image": "assets/minds/people/xueying-liu.webp",
+      "image": "assets/story/people/xueying-liu.webp",
       "imageFit": "portrait",
       "caption": {
         "en": "Portrait supplied by the lab; not an award-ceremony photograph.",
@@ -483,7 +483,7 @@
       "id": "tongqing-li-science-star-2024",
       "date": "2025-03-26",
       "category": "people",
-      "image": "assets/minds/people/tongqing-li.jpg",
+      "image": "assets/story/people/tongqing-li.jpg",
       "caption": {
         "en": "Tongqing Li.",
         "zh": "李同庆。"
@@ -510,7 +510,7 @@
       "id": "tongqing-li-science-outreach-2025",
       "date": "2025-07",
       "category": "people",
-      "image": "assets/minds/people/tongqing-li.jpg",
+      "image": "assets/story/people/tongqing-li.jpg",
       "caption": {
         "en": "Tongqing Li.",
         "zh": "李同庆。"

@@ -3,6 +3,7 @@ import json
 import io
 import sys
 import zipfile
+from collections import Counter
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
@@ -30,8 +31,18 @@ with zipfile.ZipFile(workbook_source) as archive:
                    if value(c).strip() == "籍贯/省份"), None)
     if column is None:
         raise ValueError("Missing 籍贯/省份 column")
-    locations = sorted({value(c).strip() for row in rows[1:] for c in row
-                        if "".join(filter(str.isalpha, c.get("r"))) == column and value(c).strip()})
+    name_column = next("".join(filter(str.isalpha, c.get("r"))) for c in rows[0] if value(c).strip() == "姓名")
+    members = {}
+    for row in rows[1:]:
+        cells = {"".join(filter(str.isalpha, c.get("r"))): value(c).strip() for c in row}
+        name = cells.get(name_column)
+        if not name:
+            continue
+        location = cells.get(column, "")
+        if name in members and location and members[name] and members[name] != location:
+            raise ValueError("Conflicting hometowns for a duplicate member; review source workbook")
+        members[name] = location or members.get(name, "")
+    locations = [location for location in members.values() if location]
 province_ids = {
     "陕西": "CNSN", "上海": "CNSH", "重庆": "CNCQ", "浙江": "CNZJ", "江西": "CNJX",
     "云南": "CNYN", "山东": "CNSD", "辽宁": "CNLN", "西藏": "CNXZ", "甘肃": "CNGS",
@@ -49,13 +60,14 @@ unknown = [location for location in locations if not any(location.startswith(p) 
 if unknown:
     raise ValueError(f"Review unrecognized hometown locations: {unknown}")
 aggregates = []
+counts = Counter(next(prefix for prefix in province_ids if location.startswith(prefix)) for location in locations)
 for province in provinces:
     point = centers[province_ids[province]]
     aggregates.append({"id": province_ids[province], "zh": province,
                        "en": point.get("class").replace(" Province", "").replace(" Municipality", ""),
-                       "x": float(point.get("cx")), "y": float(point.get("cy"))})
+                       "x": float(point.get("cx")), "y": float(point.get("cy")), "count": counts[province]})
 payload = {"source": source.name, "field": "籍贯/省份", "locations": aggregates,
-           "note": "Only aggregated location names; no member identities or counts."}
-(root / "data/origins.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+           "coverage": {"membersInWorkbook": len(members), "withHometown": len(locations), "missingHometown": len(members) - len(locations)},
+           "note": "Province-level aggregate counts for all named rows, including alumni and all roles. No departure-date or role filter. No member identities exported."}
 (root / "assets/people/origins.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
 print(f"Imported {len(provinces)} province-level locations. No personal roster data exported.")

@@ -1,102 +1,80 @@
-# PROBE Lab / Version 11
+# Probing Biology
 
-Bilingual PROBE Lab redesign. Version10 is unchanged.
+Bilingual static lab website. The redesign is local on `dev/probing-biology-redesign`.
+Do not merge, push or deploy without a separate request. Version9/10/11 are unchanged.
 
-## Development
-
-- Develop in the `version11` worktree on `dev/probe-v11`.
-- Publish from the `version_github` worktree on `main` after merging the tested development commit.
-- Publishing this dark-theme release was authorized on 2026-10-21. Real-browser visual QA remains pending; automated DOM checks are not a substitute.
-
-Start a local server from this directory:
+## Develop
 
 ```sh
 python3 -m http.server 5511 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:5511/`, or use VS Code Live Server on `index.html`.
-The app supports serving from a subdirectory such as `/version11/`.
+Open `http://127.0.0.1:5511/`. Relative assets and redirects also support a repository
+subpath. Preserve `layout-scale.js`: initial viewport scaling is independent of title sizing.
 
-## Editing and Rebuilding
+## Source Files
 
-- `app.js`: shared page components, translations, filtering, carousels and map interactions.
-- `probe.css`: responsive design, fixed-height paper-cover mode and natural-height subfigure mode.
-- `data/study-articles.json`: the 20 existing bilingual research narratives.
-- `data/publications.json`, `data/research-map.json`: original publication records and assets.
-- `data/publication-authors.json`: full author order for all 20 papers, equal-contribution and corresponding-author indices (1-based), and source PDF page numbers. Verified against local PDFs on 2026-10-21; symbols are normalized in the UI and explained in a legend.
-- `scripts/build.mjs`: four-direction associations, selected people, route generation and normalized `data/site.json`.
-- `data/news.json`, `source/news-v10.html`: original bilingual news/activity content and date/link mapping.
-- `data/join.json`: source recruitment content; build converts recruitment years to 2026, keeps monetary amounts, and avoids inventing dated official notices.
-- `assets/branding/probe-logo.png`: supplied W image. CSS displays the W artwork without its original embedded wording; the approved names are accessible HTML text. The original image file is unchanged.
+- `app.js`: page rendering, bilingual copy and interactions.
+- `probe.css`: themes, responsive layout and heading sizes. Existing heading sizes
+  were halved once, at each original breakpoint. Brand, navigation, slogans and body
+  are not scaled. `docs/redesign-baseline.json` records exact before/after declarations.
+- `data/editorial.json`: independent news category/importance flags, selected study
+  image overrides and three activity classifications. Visits and major conferences
+  can be marked important individually. There is currently one important photo story.
+- `data/pi.json`: actual PI biography; no member roster or interviews are rendered.
+- `data/study-articles.json`, `data/publications.json`, `data/research-map.json`,
+  `data/publication-authors.json`: original studies, citations, authors and figures.
+- `data/news.json`, `data/news-content.json`, `source/news-v10.html`: news sources.
+  The HTML is a build-input archive, not an application entry point.
+- `data/activity-media.json`: one representative image per activity. Other photo
+  files are retained. Team photographs now live under `assets/story/`.
+- `scripts/build.mjs`: data normalization, fixed four-direction memberships, route
+  shells and legacy redirects. Recruitment directly reuses these four directions.
+
+Do not edit generated `data/site.json` or route HTML. Run `node scripts/build.mjs`.
+
+## Canonical Routes
+
+`/`, `/research/`, `/research/{discover,design,engineer,translate}/`,
+`/research/study.html?study=...`, `/research/publications/`, `/story/`,
+`/story/activities/`, `/story/activity.html?id=...`, `/resources/`,
+`/target-2035/`, `/news/`, `/join-us/`.
+
+Legacy Minds, PI, Discoveries, Publications, Software, Tools and Join routes redirect
+to these pages. Old personal interviews redirect to the corresponding research.
+Query parameters and meaningful hash fragments are preserved; the PI redirect targets
+`story/#pi`. `join/` contains only a redirect, not a second recruitment implementation.
+
+## Hometown Counts
 
 ```sh
+python3 scripts/import-origins.py '../20260920_课题组学生信息收集/成员名单及信息汇总.xlsx'
 node scripts/build.mjs
 ```
 
-Do not hand-edit `data/site.json` or generated HTML entry points; rebuild them.
+The importer deduplicates names locally, applies no role or departure-date filter,
+and exports only province aggregates and coverage to `assets/people/origins.json`.
+Current workbook: 66 named members; 35 hometowns across 18 provinces; 31 missing.
+The workbook does not contain a PI row. Do not claim a complete all-member count or
+invent the missing location. Visible marker area is proportional to count; hit areas
+have a minimum radius, and the Hangzhou hub is separate.
 
-## Hometown Data
-
-The user's root `memberlist.xlsx` has an empty hometown column. The actual source is
-`20260920_课题组学生信息收集.zip`, containing `成员名单及信息汇总.xlsx`.
+## Validate
 
 ```sh
-python3 scripts/import-origins.py ../20260920_课题组学生信息收集.zip
+npm install --prefix /tmp/probe-redesign-qa jsdom@26 postcss@8
 node scripts/build.mjs
-```
-
-The importer reads the archive without extracting its portraits. It exports only 17
-distinct province/municipality locations, without names or member counts.
-Coordinates are schematic province label points from the existing licensed
-`assets/people/china.svg`; Hangzhou is a separate lab-location marker.
-The archive and personal roster are not included in the new site.
-
-## Included
-
-Home, Vision, four Research directions with linked study maps, Discoveries,
-All Publications, Minds, PI and three researcher stories, Culture with ten activities,
-eleven news records, a methods/resources page without tool links, and Join Us for 2026.
-Old entry paths are retained as compatible new-page entry points, including People,
-Publications, Software, Join and research study URLs.
-
-Publication cards retain the 170px Version8 cover-image height. Important-subfigure
-mode uses natural image heights and two independently flowing columns, becoming one
-column on narrow screens. Expanding shows two Show Less controls.
-
-## Validation and Remaining Review
-
-On 2026-10-21, all 2,567 DOM assertions passed; JavaScript syntax and Git whitespace checks also passed. Real-browser inspection is still blocked by the empty browser-tool inventory.
-
-```sh
 node --check app.js
-node scripts/build.mjs
 node scripts/test.mjs
+node scripts/test-title-scale.mjs
+node scripts/test-theme-mode.mjs
 node scripts/test-theme.mjs
+git diff --check
 ```
 
-DOM tests use `jsdom` installed outside this site. Set `JSDOM_PATH` to its `lib/api.js`
-if it is not at `/tmp/probe-v11-qa/node_modules/jsdom/lib/api.js`.
-They exercise generated routes in both languages, asset/link existence, publication
-filters and URL restoration, image modes, collapse controls, autoplay, reduced motion,
-the map and recruitment dates. This is not browser layout verification.
-
-- No browser connection was available during implementation; desktop/mobile visual,
-  touch and assistive-technology review is still required.
-- Video and portraits are deliberately omitted, per the user's decision.
-- Standalone software links are deferred; method publications remain available.
-- Cards and study details expose expandable full author lists, contribution marks and
-  source-page links. Short citations still use `et al.` for compact previews. Search includes every author.
-- Recruitment amounts are inherited, not independently verified as 2026 institutional
-  policy. The page identifies final benefits as subject to the institute's actual offer.
-- Research classification and PI biographical claims should receive academic review.
-- No external analytics, third-party fonts or remote scripts are added.
-
-## Dark Theme (2026-10-21)
-
-The user reference sets a deep navy / teal direction: background `#091d33`,
-section `#10273e`, card `#142e46`, primary text `#edf4fa`, secondary text
-`#b6c8d8`, accent `#67d9cc`. Shared tokens are in `probe.css`. Header, mobile
-menu, controls, footer, map and activity gradients follow the same palette.
-Raster logos and scientific figures retain light backing and their original colors;
-no inversion or destructive image edits are used. Palette contrast is tested
-separately from DOM behavior; real-browser visual inspection remains pending.
+Set `JSDOM_PATH` if jsdom is elsewhere; `POSTCSS_PATH` similarly controls the CSS
+test dependency. No third-party dependencies are served to site visitors.
+Tests cover both languages, 57 entry points, repository-subpath redirects,
+publication filters/modes, selected story placeholders, embedded PI, map counts,
+single-photo activities, carousels and reduced motion. See `docs/redesign-review.md`
+for source-image provenance, material gaps and the browser-validation limitation.

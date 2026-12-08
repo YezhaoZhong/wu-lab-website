@@ -29,6 +29,7 @@ for (const publication of publications) {
 const newsText = read('news.json');
 const newsContent = read('news-content.json');
 const activityMedia = read('activity-media.json');
+const editorial = read('editorial.json');
 const newsSource = fs.readFileSync(path.join(root, 'source/news-v10.html'), 'utf8');
 const names = [
   ['discover', 'Discover', 'Molecular Recognition & Omics', '分子识别与组学技术',
@@ -108,8 +109,14 @@ const studies = Object.entries(original.studies).map(([id, study]) => {
   return { id, ...study, areas: areas.filter(a => a.studies.includes(id)).map(a => a.id),
     article: articles[id], publication: pub, cover: asset(study.cover),
     figureSource: figureSources.find(record => record.doi === pub.doi && asset(record.image) === asset(study.cover)) || null,
-    paperCover: asset(pub.cover), pdf: asset(pub.pdf) };
+    pdf: asset(pub.pdf) };
 }).sort((a, b) => Number(b.year) - Number(a.year) || a.id.localeCompare(b.id));
+for (const s of studies) {
+  if (editorial.selectedResearch.includes(s.id)) {
+    s.studentResearchStory = '这项工作的研究缘起与关键经历，将由参与研究的同学在此补充。';
+    s.selectedImage = editorial.selectedImages[s.id] || s.cover;
+  }
+}
 const news = [...newsSource.matchAll(/<article class="resource-card news-card"[^>]*>([\s\S]*?)<\/article>/g)].map(([, body]) => {
   const number = body.match(/resources\.news\.(\d+)\.title/)[1];
   const slug = body.match(/href="\.\/([^"]+)\.html"/)[1];
@@ -125,6 +132,9 @@ const news = [...newsSource.matchAll(/<article class="resource-card news-card"[^
 }).concat(newsContent.additional).sort((a, b) => b.date.localeCompare(a.date));
 if (new Set(news.map(item => item.id)).size !== news.length) throw new Error('Duplicate news ID');
 for (const item of news) {
+  const settings = editorial.news[item.id];
+  if (!settings) throw new Error(`Missing editorial classification: ${item.id}`);
+  Object.assign(item, settings);
   if (!/^\d{4}(-\d{2}){0,2}$/.test(item.date)) throw new Error(`Invalid news date: ${item.id}`);
   for (const image of [item.image, ...(item.gallery || []).map(photo => photo.image)].filter(Boolean)) {
     if (!fs.existsSync(path.join(root, image))) throw new Error(`Missing news image: ${image}`);
@@ -135,35 +145,31 @@ const activities = Array.from({ length: 10 }, (_, i) => ({
     Object.fromEntries(['title', 'summary', 'date'].map(key =>
       [key, newsText[lang][`resources.activity.${i + 1}.${key}`] || '']))]))
 })).sort((a, b) => (parseInt(b.en.date) || 0) - (parseInt(a.en.date) || 0));
-const join = read('join.json');
-for (const lang of ['en', 'zh']) {
-  for (const [key, value] of Object.entries(join[lang])) {
-    join[lang][key] = value.replace(/\b202[45]\b/g, '2026')
-      .replaceAll('Wu Lab', 'Aptomics & Cell Atlas').replaceAll('吴芩课题组', '功能核酸组学团队');
-  }
-}
+for (const a of activities) a.category = editorial.activityCategories[String(a.id)];
 const logo = 'assets/branding/aptomics-cell-atlas-logo.png';
 const activityRecordIds = new Set(activities.map(a => a.news).filter(Boolean));
 const activityRecords = news.filter(n => activityRecordIds.has(n.id));
 const data = {
   version: 11, logo: fs.existsSync(path.join(root, logo)) ? logo : null,
-  areas, studies, news: news.filter(n => !activityRecordIds.has(n.id)), activityRecords, activities, join, people: read('people.json'),
+  areas, studies, news: news.filter(n => !activityRecordIds.has(n.id)), activityRecords, activities, pi: read('pi.json'),
   origins: JSON.parse(fs.readFileSync(path.join(root, 'assets/people/origins.json'), 'utf8')),
-  researchers: [
-    { id: 'guoyan-luo', en: 'Guoyan Luo', zh: '罗国焰', study: 'spark-seq', portrait: 'assets/minds/guoyan-luo/portrait-presentation.png', story: read('guoyan-luo-story.json') },
-    { id: 'xiaoqiu-wu', en: 'Xiaoqiu Wu', zh: '武晓秋', study: 'apt-seq', portrait: 'assets/minds/people/xiaoqiu-wu.webp', story: read('xiaoqiu-wu-story.json') },
-    { id: 'tongqing-li', en: 'Tongqing Li', zh: '李同庆', study: 'blocker-selex', portrait: 'assets/minds/people/tongqing-li.jpg' }
-  ]
+  selectedResearch: editorial.selectedResearch
 };
 for (const s of studies) {
   if (!s.areas.length) throw new Error(`Unclassified study: ${s.id}`);
-  for (const file of [s.pdf, s.cover, s.paperCover]) {
+  for (const file of [s.pdf, s.cover]) {
     if (!fs.existsSync(path.join(root, file))) throw new Error(`Missing asset: ${file}`);
   }
 }
 write('data/site.json', JSON.stringify(data, null, 2) + '\n');
 const routes = new Map([
-  ['index.html', ['home', 'Aptomics & Cell Atlas']],
+  ['story/index.html', ['story', 'Story']],
+  ['story/activities/index.html', ['culture', 'Culture']],
+  ['story/activity.html', ['activity', 'Culture']],
+  ['resources/index.html', ['resources', 'Resources']],
+  ['target-2035/index.html', ['target-2035', 'Target 2035']],
+  ['research/publications/index.html', ['publications', 'All Publications']],
+  ['index.html', ['home', 'Vision']],
   ['vision/index.html', ['home', 'Vision']],
   ['research/index.html', ['research', 'Research']],
   ['research/tools/index.html', ['tools', 'Tools & Resources']],
@@ -201,12 +207,26 @@ function inherited(dir = root) {
         routes.set(rel, [`study:${legacyStudies[entry.name.replace('.html', '')]}`, 'Research story']);
       } else if (!routes.has(rel)) {
         const old = entry.name.replace('.html', '');
-        routes.set(rel, [legacyStudies[old] ? `study:${legacyStudies[old]}` : 'research', 'Aptomics & Cell Atlas']);
+        routes.set(rel, [legacyStudies[old] ? `study:${legacyStudies[old]}` : 'research', 'Research']);
       }
     }
   }
 }
 inherited();
+const redirects = new Map([
+  ['vision/index.html', ''], ['discoveries/index.html', 'research/#selected-research'],
+  ['discoveries/study.html', 'research/study.html'], ['discoveries/publications/index.html', 'research/publications/'],
+  ['minds/index.html', 'story/'], ['minds/pi/index.html', 'story/#pi'],
+  ['minds/story.html', 'research/'], ['minds/activity.html', 'story/activity.html'],
+  ['minds/culture/index.html', 'story/activities/'], ['people/index.html', 'story/'],
+  ['publications/index.html', 'research/publications/'], ['software/index.html', 'resources/'],
+  ['research/tools/index.html', 'resources/'], ['join/index.html', 'join-us/']
+]);
+for (const a of activities) if (a.news) redirects.set(`news/${a.news}.html`, `story/activity.html?id=${a.id}`);
+for (const [file, [page]] of routes) {
+  if (page.startsWith('study:')) redirects.set(file, `research/study.html?study=${page.slice(6)}`);
+  if (['research/explore.html', 'research/decode.html', 'research/protect.html'].includes(file)) redirects.set(file, `research/${page.slice(5)}/`);
+}
 const appVersion = createHash('sha256').update(fs.readFileSync(path.join(root, 'app.js'))).update(fs.readFileSync(path.join(root, 'data/site.json'))).digest('hex').slice(0, 12);
 const styleVersion = createHash('sha256').update(fs.readFileSync(path.join(root, 'probe.css'))).digest('hex').slice(0, 12);
 const themeVersion = createHash('sha256').update(fs.readFileSync(path.join(root, 'theme.js'))).digest('hex').slice(0, 12);
@@ -214,16 +234,28 @@ const layoutVersion = createHash('sha256').update(fs.readFileSync(path.join(root
 for (const [file, [page, title]] of routes) {
   const depth = file.split('/').length - 1;
   const base = '../'.repeat(depth) || './';
+  if (redirects.has(file)) {
+    const destination = base + redirects.get(file);
+    write(file, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Probing Biology</title><link rel="canonical" href="${destination}"></head><body><p><a href="${destination}">Continue to Probing Biology</a></p><script>
+const destination = new URL(${JSON.stringify(destination)}, location.href);
+const query = new URLSearchParams(location.search);
+const personStudies = {'guoyan-luo':'spark-seq','xiaoqiu-wu':'apt-seq','tongqing-li':'blocker-selex'};
+${file === 'minds/story.html' ? `const study = personStudies[query.get('person')]; if (study) { destination.pathname += 'study.html'; destination.searchParams.set('study', study); } query.delete('person');` : ''}
+for (const [key,value] of query) if (!destination.searchParams.has(key)) destination.searchParams.append(key,value);
+if (location.hash && !destination.hash) destination.hash = location.hash;
+location.replace(destination.href);
+</script></body></html>\n`);
+    continue;
+  }
   write(file, `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title} | Aptomics & Cell Atlas</title><meta name="description" content="Aptomics & Cell Atlas. Functional nucleic acid omics, molecular recognition and precision medicine.">
-${file === 'vision/index.html' ? '<link rel="canonical" href="../"><script>location.replace("../" + location.search + location.hash);</script>' : ''}
+<title>${title} | Probing Biology</title><meta name="description" content="Probing Biology. Functional nucleic acid omics, molecular recognition and precision medicine.">
 <link rel="icon" href="${base}${data.logo || 'assets/branding/logo.svg'}">
 <script src="${base}theme.js?v=${themeVersion}"></script>
 <script src="${base}layout-scale.js?v=${layoutVersion}"></script>
 <link rel="stylesheet" href="${base}probe.css?v=${styleVersion}"><script type="module" src="${base}app.js?v=${appVersion}"></script></head>
 <body data-page="${page}"><a class="skip-link" href="#main">Skip to content</a>
-<div id="app"><main id="main" class="loading"><p>Aptomics & Cell Atlas</p><p>Loading research and stories...</p></main></div>
+<div id="app"><main id="main" class="loading"><p>Probing Biology</p><p>Loading research and stories...</p></main></div>
 <noscript>This website requires JavaScript. Please enable it to browse our research. Contact: wuqin@him.cas.cn</noscript>
 </body></html>\n`);
 }

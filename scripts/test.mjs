@@ -1,239 +1,156 @@
-// DOM tests do not substitute for real-browser layout/accessibility inspection.
+// DOM tests are not a substitute for real-browser layout inspection.
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const modulePath = process.env.JSDOM_PATH || '/tmp/probe-v11-qa/node_modules/jsdom/lib/api.js';
-const { JSDOM } = await import(pathToFileURL(modulePath).href);
-const source = fs.readFileSync(path.join(root, 'app.js'), 'utf8').replaceAll('import.meta.url', '"http://localhost/app.js"');
+const { JSDOM } = await import(pathToFileURL(process.env.JSDOM_PATH || '/tmp/probe-redesign-qa/node_modules/jsdom/lib/api.js').href);
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const site = JSON.parse(read('data/site.json'));
+const baseline = JSON.parse(read('docs/redesign-baseline.json'));
 let assertions = 0;
 function check(value, message) { assert.ok(value, message); assertions++; }
-async function open(route, lang = 'en', reduced = false) {
-  const pathname = route.split('?')[0];
-  const file = pathname.endsWith('/') ? pathname + 'index.html' : pathname;
-  const timers = new Map();
+const prefix = '/lab/';
+function redirect(route) {
+  const pathname = route.split(/[?#]/)[0];
+  const html = read(pathname.endsWith('/') ? pathname + 'index.html' : pathname);
+  if (html.includes('data-page=')) return route;
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const current = new URL(prefix + route, 'http://localhost');
+  let result;
+  vm.runInNewContext(script, { URL, URLSearchParams, location: { href: current.href, search: current.search, hash: current.hash, replace: value => { result = value; } } });
+  check(result.startsWith('http://localhost' + prefix), `Redirect retains subpath: ${route}`);
+  return result.slice(('http://localhost' + prefix).length);
+}
+async function open(route, lang = 'en', reduced = false, enableTranslations = true) {
+  route = redirect(route);
+  const pathname = route.split(/[?#]/)[0];
+  const file = !pathname || pathname.endsWith('/') ? pathname + 'index.html' : pathname;
+  const dom = new JSDOM(read(file), { url: 'http://localhost' + prefix + route, runScripts: 'outside-only', pretendToBeVisual: true });
+  const w = dom.window, errors = [], timers = new Map();
   let timer = 0;
-  const errors = [];
-  const dom = new JSDOM(fs.readFileSync(path.join(root, file), 'utf8'), {
-    url: 'http://localhost/' + route, runScripts: 'outside-only', pretendToBeVisual: true
-  });
-  const w = dom.window;
   w.localStorage.setItem('siteLang', lang);
-  w.console.error = e => errors.push(e);
+  w.console.error = error => errors.push(error);
   w.scrollTo = () => {};
   w.HTMLElement.prototype.scrollIntoView = () => {};
   w.matchMedia = () => ({ matches: reduced, addEventListener() {}, removeEventListener() {} });
-  w.setTimeout = (fn, ms) => { const id = ++timer; timers.set(id, { fn, ms }); return id; };
+  w.setTimeout = (fn, ms) => { timers.set(++timer, {fn, ms}); return timer; };
   w.clearTimeout = id => timers.delete(id);
   w.fetch = async value => {
-    const p = path.join(root, decodeURIComponent(new URL(String(value), w.location.href).pathname));
-    const exists = fs.existsSync(p);
-    return { ok: exists, status: exists ? 200 : 404, json: async () => JSON.parse(fs.readFileSync(p, 'utf8')), text: async () => fs.readFileSync(p, 'utf8') };
+    const pathname = decodeURIComponent(new URL(String(value), w.location.href).pathname);
+    if (!pathname.startsWith(prefix)) throw new Error('Asset escaped site subpath');
+    const file = path.join(root, pathname.slice(prefix.length));
+    return { ok: fs.existsSync(file), json: async () => JSON.parse(fs.readFileSync(file, 'utf8')), text: async () => fs.readFileSync(file, 'utf8') };
   };
-  await w.eval(`(async()=>{${source}\n})()`);
+  const appSource = enableTranslations ? read('app.js').replace('const languageSwitchEnabled = false;', 'const languageSwitchEnabled = true;') : read('app.js');
+  await w.eval(`(async()=>{${appSource.replaceAll('import.meta.url', JSON.stringify('http://localhost' + prefix + 'app.js'))}\n})()`);
   await new Promise(resolve => setImmediate(resolve));
   check(!errors.length, `${route} ${lang}: ${errors}`);
-  return { dom, w, d: w.document, timers, close: () => w.close() };
+  check(![...w.document.querySelectorAll('a,button')].some(el => el.textContent.includes('\u2197')), 'Buttons and links have no northeast arrows');
+  return { w, d:w.document, timers, close:() => w.close() };
 }
-function htmlFiles(dir = root) {
-  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
-    if (['.git', 'assets', 'data', 'scripts', 'source'].includes(e.name)) return [];
-    const p = path.join(dir, e.name);
-    return e.isDirectory() ? htmlFiles(p) : e.name.endsWith('.html') ? [path.relative(root, p)] : [];
+function htmlFiles(dir=root) {
+  return fs.readdirSync(dir, {withFileTypes:true}).flatMap(e => {
+    if (['.git','assets','data','scripts','source','docs'].includes(e.name)) return [];
+    const file=path.join(dir,e.name);
+    return e.isDirectory() ? htmlFiles(file) : e.name.endsWith('.html') ? [path.relative(root,file)] : [];
   });
 }
+assert.deepEqual(site.studies.map(s=>({id:s.id,areas:s.areas})),baseline.studies);
+assert.deepEqual(site.areas.map(a=>a.id),baseline.areas);
+assert.deepEqual(site.activities.map(a=>a.id),baseline.activities);
+assert.deepEqual(site.selectedResearch,baseline.selectedResearch);
+check(site.studies.length===20 && site.activities.length===10, 'Baseline record counts retained');
+for (const savedLanguage of ['en', 'zh']) {
+  const production = await open('index.html', savedLanguage, false, false);
+  check(production.d.documentElement.lang === 'en', 'English overrides previously saved language');
+  const languageButton = production.d.querySelector('#language');
+  check(languageButton.hidden && languageButton.disabled, 'Language switch is hidden and disabled');
+  languageButton.click();
+  check(production.d.documentElement.lang === 'en', 'Disabled switch keeps English');
+  production.close();
+}
+check(!site.researchers && !site.join, 'Unused interviews and duplicated recruitment data removed');
 for (const file of htmlFiles()) {
-  let route = file;
-  if (file.endsWith('/study.html')) route += '?study=spark-seq';
-  if (file.endsWith('/story.html')) route += '?person=guoyan-luo';
-  if (file.endsWith('/activity.html')) route += '?id=1';
-  for (const lang of ['en', 'zh']) {
-    const ctx = await open(route, lang);
-    check(ctx.d.querySelectorAll('h1').length === 1, `${route}: one h1`);
-    check(ctx.d.querySelector('#language'), 'Language switch exists');
-    check(ctx.d.querySelectorAll('#nav a').length === 6, 'Six primary sections');
-    check(ctx.d.querySelector('#nav a[href="http://localhost/news/"]').textContent === 'Latest News', 'Latest News navigation stays English in both languages');
-    check(ctx.d.querySelector('#nav a').href === 'http://localhost/', 'Vision navigation targets homepage');
-    check(ctx.d.querySelector('#language').nextElementSibling.id === 'theme-toggle', 'Language before theme button');
-    check(ctx.d.querySelectorAll('.footer-links a').length === 9, 'Footer retains four shortcuts and five sections');
-    if (file === 'index.html' || file === 'vision/index.html') {
-      check(ctx.d.querySelectorAll('#vision .principles article').length === 3, 'Merged vision has three principles');
-      check(ctx.d.querySelector('#nav a').getAttribute('aria-current') === 'page', 'Vision active on homepage');
+  let route=file;
+  if (file.endsWith('/study.html')) route+='?study=spark-seq';
+  if (file.endsWith('/story.html')) route+='?person=guoyan-luo';
+  if (file.endsWith('/activity.html')) route+='?id=1';
+  for (const lang of ['en','zh']) {
+    const c=await open(route,lang);
+    check(c.d.querySelectorAll('h1').length===1, `${route}: one h1`);
+    check(c.d.title.includes('Probing Biology') && !c.d.title.includes('Aptomics & Cell Atlas'), 'Browser brand');
+    check(c.d.querySelectorAll('#nav a').length===7, 'Seven navigation links without Publications');
+    const targetNav = c.d.querySelector('#nav .target2035-nav');
+    check(targetNav?.getAttribute('aria-label')==='Target 2035' && targetNav.href.endsWith('/target-2035/'), 'Target wordmark retains accessible name and local destination');
+    check(targetNav.querySelector('img')?.src.endsWith('/target2035-header.svg') && !targetNav.querySelector('.target2035-wordmark'), 'Target navigation uses the single-row supplied vector artwork');
+    check(c.d.querySelector('.header-brand .brand-picture img')?.src.endsWith(site.logo), 'Header retains lab logo');
+    check(c.d.querySelector('#nav a').href==='http://localhost/lab/', 'Vision targets home');
+    check(c.d.querySelector('#language').nextElementSibling.id==='theme-toggle','Language and theme controls retained');
+    check(!c.d.querySelector('.home-interview,.researcher-card,.personal-story'), 'No interview UI');
+    for(const e of c.d.querySelectorAll('a[href],img[src]')) {
+      const target=new URL(e.getAttribute(e.tagName==='IMG'?'src':'href'),c.w.location.href);
+      if(target.origin!=='http://localhost')continue;
+      check(target.pathname.startsWith(prefix), 'Internal asset retains subpath');
+      let file=path.join(root,decodeURIComponent(target.pathname.slice(prefix.length)));
+      if(target.pathname.endsWith('/'))file=path.join(file,'index.html');
+      check(fs.existsSync(file),`Missing linked file: ${target.href}`);
+      if(e.tagName==='A') check(!/\/(minds|discoveries|software|join)\//.test(target.pathname),`Canonical internal route: ${target.href}`);
     }
-    for (const e of ctx.d.querySelectorAll('a[href],img[src]')) {
-      const target = new URL(e.getAttribute(e.tagName === 'IMG' ? 'src' : 'href'), ctx.w.location.href);
-      if (target.origin !== 'http://localhost') continue;
-      let file = path.join(root, decodeURIComponent(target.pathname));
-      if (target.pathname.endsWith('/')) file = path.join(file, 'index.html');
-      check(fs.existsSync(file), `${route}: missing linked file ${file}`);
-    }
-    ctx.close();
-  }
-}
-{
-  const c = await open('discoveries/publications/');
-  check(c.d.querySelectorAll('.pub-item').length === 20, 'All papers visible initially');
-  check(!c.d.querySelector('.pub-toggle, #more-publications'), 'No publication expansion controls');
-  c.d.querySelector('[data-mode="figures"]').click();
-  check(c.d.querySelector('.subfigures'), 'Subfigure mode');
-  check(!c.d.querySelector('.pub-toggle'), 'No expansion controls in figures mode');
-  check(c.d.querySelectorAll('.pub-item').length === 20, 'All figures visible');
-  c.d.querySelector('#query').value = 'SPARK';
-  c.d.querySelector('#query').dispatchEvent(new c.w.Event('input'));
-  check(c.d.querySelectorAll('.pub-item').length === 1, 'Keyword search');
-  check(c.w.location.search.includes('q=SPARK'), 'Search persisted to URL');
-  c.d.querySelector('#area').value = 'design';
-  c.d.querySelector('#area').dispatchEvent(new c.w.Event('input'));
-  check(c.d.querySelector('.empty-state'), 'Combined filter empty state');
-  c.d.querySelector('#clear-filters').click();
-  check(c.d.querySelectorAll('.pub-item').length === 20, 'Clear filters restores all papers');
-  c.d.querySelector('#language').click();
-  check(c.d.documentElement.lang === 'zh-CN', 'Language toggle');
-  check(c.d.querySelector('.subfigures'), 'Image mode preserved through language change');
-  c.close();
-}
-{
-  const c = await open('discoveries/publications/?year=2025&area=discover&expanded=1');
-  check(c.d.querySelectorAll('.pub-item').length > 0, 'URL state restored');
-  check([...c.d.querySelectorAll('.pub-item .eyebrow')].every(e => e.textContent.includes('2025')), 'Year filtering');
-  c.close();
-}
-{
-  const c = await open('news/');
-  const site = JSON.parse(fs.readFileSync(path.join(root, 'data/site.json'), 'utf8'));
-  check(c.d.querySelectorAll('.news-grid .news-card').length === site.news.length, 'Local news grid displays all cards immediately');
-  check(!site.news.some(n => /women-in-science|iupac-breakfast|graduation-memories/.test(n.id)), 'Culture records excluded from news');
-  check(site.activityRecords.length === 6, 'Six culture stories retained for activity pages');
-  check(!c.d.querySelector('.news-index-feature'), 'Local news layout has no featured section');
-  check(c.d.querySelectorAll('.news-card-media img').length === site.news.length, 'Every news record has a real image or category illustration');
-  check(!c.d.querySelector('.carousel, .expand, .pause'), 'Latest News has no carousel or playback and expansion controls');
-  check(c.timers.size === 0, 'Latest News is static');
-  c.close();
-}
-for (const language of ['en', 'zh']) {
-  const c = await open('minds/culture/', language);
-  const site = JSON.parse(fs.readFileSync(path.join(root, 'data/site.json'), 'utf8'));
-  check(c.d.querySelectorAll('.news-grid .news-card').length === site.activities.length, 'Culture lists every activity in the news layout');
-  check(!c.d.querySelector('.carousel, .expand'), 'Culture archive is static and fully expanded');
-  c.close();
-  const m = await open('minds/', language);
-  check(m.d.querySelectorAll('#culture .culture-mosaic .culture-tile').length === 6, 'Culture has six mosaic photo tiles');
-  check(!m.d.querySelector('.minds-photos'), 'Standalone life-in-the-lab section removed');
-  check(m.d.querySelector('#culture .values + .culture-mosaic + #culture-slides'), 'Mosaic sits between culture text and activity slides');
-  check(!m.d.querySelector('#culture-slides .expand'), 'Culture slideshow has no inline expansion');
-  check(m.d.querySelector('#culture .carousel-actions a[href$="minds/culture/"]'), 'Show more links to the Culture archive');
-  check(m.d.querySelectorAll('#culture-slides .activity-background').length === site.activities.length, 'Activity slides use background covers');
-  m.close();
-}
-{
-  const c = await open('index.html');
-  check(c.d.querySelector('#home-news.carousel'), 'Local home news carousel retained');
-  const discoveries = c.d.querySelector('#home-discoveries');
-  check(discoveries.querySelectorAll('.slide').length === 3, 'Three selected discovery slides');
-  check(!discoveries.querySelector('.expand, .pause'), 'Discovery carousel has no expansion or playback controls');
-  discoveries.querySelector('[data-slide="1"]').click();
-  check(discoveries.querySelector('.carousel-track').style.transform === 'translateX(-100%)', 'Discoveries slide horizontally');
-  check(c.d.querySelectorAll('#home-news .news-card').length === 5, 'Home previews five news stories');
-  check(!c.d.querySelector('#home-news .expand, #home-news .pause'), 'No news expansion or playback controls');
-  check([...c.timers.values()].some(t => t.ms === 4000), 'Home news rotates every four seconds');
-  c.close();
-}
-{
-  const c = await open('minds/');
-  check(c.d.querySelector('.pi-panel .pi-preview img')?.getAttribute('src').endsWith('/assets/minds/pi/qin-wu.webp'), 'PI preview includes portrait');
-  check(!c.d.querySelector('.pause'), 'Activities have no playback control');
-  check(c.d.querySelectorAll('.researcher-card').length === 3, 'Only three selected people');
-  check(c.d.querySelectorAll('.researcher-card img').length === 3, 'All three discoverers have supplied portraits');
-  const origins = JSON.parse(fs.readFileSync(path.join(root, 'assets/people/origins.json'), 'utf8'));
-  check(c.d.querySelectorAll('.origin-chip').length === origins.locations.length, 'All anonymous hometown provinces displayed');
-  check(c.d.querySelectorAll('.map-point').length === origins.locations.length, 'Map points loaded');
-  check(c.d.querySelector('[data-province="CNGD"]'), 'Updated Guangdong origin displayed');
-  c.d.querySelector('.origin-chip').click();
-  check(c.d.querySelector('.map-lines .selected'), 'Map focus connects location');
-  check([...c.timers.values()].some(t => t.ms === 4500), 'Activities delay is 0.5 seconds');
-  c.d.querySelector('.vertical [data-slide="1"]').click();
-  check(c.d.querySelector('.vertical .carousel-track').style.transform === 'translateY(-100%)', 'Vertical activity slide');
-  c.close();
-}
-{
-  const c = await open('index.html', 'en', true);
-  check(c.timers.size === 0, 'Reduced motion prevents autoplay');
-  c.close();
-}
-{
-  const c = await open('news/iupac-breakfast-hangzhou-2025.html', 'zh');
-  check(c.d.querySelector('.news-detail-copy').textContent.includes('11个城市'), 'Breakfast story retains the documented scope');
-  check(c.d.querySelector('.news-detail-media figcaption').textContent.includes('2025'), 'Photo caption matches the event year');
-  check(!c.d.querySelector('.news-related'), 'Local news reading layout has no sidebar');
-  c.close();
-}
-{
-  const c = await open('news/iupac-breakfast-hangzhou-2026.html', 'zh');
-  check(c.d.querySelectorAll('.news-gallery img').length === 2, '2026 photo story includes verified gallery photographs');
-  check(!c.d.querySelector('.news-detail-copy').textContent.includes('11个城市'), '2026 does not reuse the 2025 press release');
-  c.close();
-}
-{
-  const c = await open('news/shift-001-study-launch.html', 'en');
-  check(c.d.querySelector('.page-head .eyebrow').textContent.includes('Feb 2026'), 'Month-only date renders without an invented day');
-  check(!c.d.querySelector('.page-head .eyebrow').textContent.includes('Feb 1,'), 'No synthetic first-of-month news date');
-  c.close();
-}
-{
-  const c = await open('news/graduation-memories-2023.html', 'zh');
-  check(c.d.querySelector('h1').textContent.includes('2023'), 'Graduation event year retained');
-  check(c.d.querySelector('.page-head .eyebrow').textContent.includes('记录日期'), 'Archive date explicitly labelled');
-  c.close();
-}
-for (const lang of ['en', 'zh']) {
-  const c = await open('minds/story.html?person=xiaoqiu-wu', lang);
-  check(c.d.querySelectorAll('.personal-story-section').length === 4, 'Wu personal story has four sections');
-  check(c.d.querySelector('h1').textContent === (lang === 'zh' ? '武晓秋' : 'Xiaoqiu Wu'), 'Wu story name localized');
-  check(c.d.querySelector('.person-portrait img').src.endsWith('/xiaoqiu-wu.webp'), 'Wu story retains own portrait');
-  check(!c.d.querySelector('.story-gallery'), 'Wu story does not reuse Luo photo');
-  check(c.d.querySelector('.story-related a[href$="study=apt-seq"]'), 'Wu story links to Apt-seq');
-  c.close();
-}
-for (const lang of ['en', 'zh']) {
-  const c = await open('minds/story.html?person=guoyan-luo', lang);
-  check(c.d.querySelectorAll('.personal-story-section').length === 4, 'Luo story contains four personal sections');
-  check(c.d.querySelector('.person-portrait img')?.src.endsWith('/assets/minds/guoyan-luo/portrait-presentation.png'), 'Luo story displays local solo photograph');
-  check(!c.d.querySelector('.page-head .lead'), 'Luo cohort subtitle removed');
-  check(c.d.querySelector('.story-gallery img'), 'Luo discussion photo appears in story');
-  check(c.d.querySelector('.story-related a[href$="study=spark-seq"]'), 'Story links back to SPARK-seq through a card');
-  check(c.d.querySelector('h1').textContent === (lang === 'zh' ? '罗国焰' : 'Guoyan Luo'), 'Luo story has localized name');
-  check(!c.d.querySelector('.editorial-note'), 'Personal story does not retain generic research disclaimer');
-  c.close();
-}
-for (const lang of ['en', 'zh']) {
-  const c = await open('join-us/', lang);
-  check(!/2024|2025/.test(c.d.querySelector('main').textContent), 'Recruitment years updated');
-  check(c.d.querySelector('h1').textContent === 'Join Us', 'Join Us heading retained');
-  c.close();
-}
-{
-  const site = JSON.parse(fs.readFileSync(path.join(root, 'data/site.json'), 'utf8'));
-  for (const study of site.studies) {
-    const authors = study.publication.authorList;
-    check(authors.length >= 4, `Full author list: ${study.id}`);
-    check(authors.every(a => a.name && !/et al|\.\.\./i.test(a.name)), `No abbreviated author list: ${study.id}`);
-    check(authors.some(a => a.corresponding), `Corresponding author: ${study.id}`);
-    check(study.publication.authorSource.page > 0, `PDF provenance: ${study.id}`);
-  }
-  for (const language of ['en', 'zh']) {
-    const c = await open('discoveries/publications/?expanded=1', language);
-    check(c.d.querySelectorAll('.full-authors').length === 20, 'All publication author lists are accessible');
-    c.d.querySelector('.full-authors').open = true;
-    check(c.d.querySelector('.full-authors[open] .author-source'), 'Expanded authors expose the source PDF');
-    c.d.querySelector('#query').value = 'Genevieve Deblois';
-    c.d.querySelector('#query').dispatchEvent(new c.w.Event('input'));
-    check(c.d.querySelectorAll('.pub-item').length === 3, 'Search finds authors omitted from abbreviated citations');
     c.close();
   }
-  const c = await open('research/study.html?study=spark-seq');
-  const names = c.d.querySelector('.full-authors').textContent;
-  check(names.includes('Guoyan Luo') && names.includes('Jia Song'), 'Study page preserves both co-first authors');
-  c.close();
 }
-console.log(`PASS: ${assertions} assertions; ${htmlFiles().length} routes in both languages, local links, filters, image modes, collapse controls, timers, map and recruitment. Real-browser visual QA still required.`);
+for(const lang of ['en','zh']) {
+  const c=await open('index.html',lang);
+  check(!c.d.querySelector('#home-story'), 'Homepage Story section removed');
+  check(c.d.querySelector('#nav a[href$="/story/"]'), 'Independent Story navigation retained');
+  check(!c.d.querySelector('.hero-art img,.hero-art video'), 'Empty future video slot');
+  check(c.d.querySelector('.hero-copy .handwritten').innerHTML==='Wonder for Science, Wonder in Life.','Single-line punctuated slogan');
+  check(c.d.querySelectorAll('.handwritten').length===1,'Slogan only appears once on homepage');
+  check(!c.d.querySelector('.hero-bottom'),'Hero discipline list and closer-look link removed');
+  check(c.d.querySelectorAll('.news-title-list--scroll').length===1,'Homepage news uses five-row scrolling list');
+  for(const list of c.d.querySelectorAll('.news-title-list--scroll')) check(list.hasAttribute('tabindex') === (list.children.length>5),'Overflowing homepage news list is keyboard scrollable');
+  check(c.d.querySelector('#vision') && !c.d.querySelector('#vision .principles'),'Valid vision anchor');
+  assert.deepEqual([...c.d.querySelectorAll('.vision-direction')].map(a=>a.dataset.direction),baseline.areas);
+  check(c.d.querySelectorAll('.vision-direction img[src$=".svg"]').length===4,'Four direction icons');
+  check(c.d.querySelectorAll('.student-research-story[lang="zh"]').length===3,'Three Chinese story placeholders');
+  const slider=c.d.querySelector('#home-selected-research');slider.querySelector('[data-slide="1"]').click();
+  check(slider.querySelector('.carousel-track').style.transform==='translateX(-100%)','Horizontal carousel');
+  check([...c.timers.values()].some(timer=>timer.ms===4000),'Four-second interval');
+  c.d.querySelector('#menu').click();check(c.d.querySelector('#nav').classList.contains('open'),'Menu expands');
+  c.d.querySelector('#menu').dispatchEvent(new c.w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));check(!c.d.querySelector('#nav').classList.contains('open'),'Escape closes menu');c.close();
+  const s=await open('story/',lang);
+  check(s.d.querySelector('#pi .pi-name').textContent==='Qin Wu / 吴芩','Both PI names');
+  check(s.d.querySelectorAll('.pi-bio-grid article').length===2,'PI biography embedded');
+  check(s.d.querySelectorAll('.pi-selected-grid article').length===3,'PI selected papers retained');
+  check(!s.d.querySelector('.values,.pi-preview-link'),'Old slogans and PI preview removed');
+  check(!s.d.querySelector('.pi-signoff,.handwritten'),'PI and shared footer do not repeat homepage slogan');
+  for(const p of site.origins.locations){const circle=s.d.querySelector(`.map-point[data-province="${p.id}"] circle:not(.hit)`);check(Math.abs(Number(circle.getAttribute('r'))**2-25*p.count)<1e-6,'Map area proportional to count');}
+  s.d.querySelector('.origin-chip').click();check(s.d.querySelector('#origin-status').textContent.includes('('),'Count in map selection');
+  check([...s.timers.values()].some(timer=>timer.ms===4500),'Activities delay 0.5 seconds');s.close();
+  const j=await open('join-us/',lang);check(j.d.querySelectorAll('.recruitment-directions article').length===4,'Four recruitment directions');check(!j.d.querySelector('details.admission'),'No duplicate admissions');j.close();
+  const n=await open('news/',lang);check(n.d.querySelectorAll('.news-category').length===7,'Seven news categories');check(n.d.querySelectorAll('.news-title-list li').length===site.news.length,'All news titles');check(!n.d.querySelector('main img,.news-summary'),'Title-only news list');
+  check(!n.d.querySelector('.news-title-list--scroll'),'Standalone news shows full category lists');
+  n.close();
+  const a=await open('story/activities/',lang);check(a.d.querySelectorAll('.activity-category').length===3,'Three activity groups');check(a.d.querySelectorAll('.news-card').length===10,'All activities');a.close();
+}
+for(const activity of site.activities){const c=await open('story/activity.html?id='+activity.id);check(c.d.querySelectorAll('main img').length===(activity.image?1:0),'One representative photo');if(activity.image)check(c.d.querySelector('main img').src.endsWith(activity.image),'Cover and detail share photo');c.close();}
+const pubs=await open('research/publications/?year=2025&area=discover');
+check(pubs.d.querySelectorAll('.pub-item').length>0,'URL filters restore');
+pubs.d.querySelector('#clear-filters').click();check(pubs.d.querySelectorAll('.pub-item').length===20,'All publications visible');
+check(!pubs.d.querySelector('#pub-results img,[data-mode]'),'Text-only publications without image controls');
+check(pubs.d.querySelector('#nav a[aria-current="page"]').textContent==='Research','Publication page belongs to Research navigation');
+check(pubs.d.querySelectorAll('.pub-links a').length===60,'All PDF, DOI and study links retained');
+check(!pubs.d.querySelector('.student-research-story'),'No placeholders in ordinary papers');
+pubs.d.querySelector('#query').value='SPARK';pubs.d.querySelector('#query').dispatchEvent(new pubs.w.Event('input'));check(pubs.d.querySelectorAll('.pub-item').length===1,'Search works');
+pubs.d.querySelector('#area').value='design';pubs.d.querySelector('#area').dispatchEvent(new pubs.w.Event('input'));check(pubs.d.querySelector('.empty-state'),'Combined empty state');
+pubs.d.querySelector('#language').click();check(pubs.d.documentElement.lang==='zh-CN','Language toggle');check(!pubs.d.querySelector('[data-mode],#pub-results img'),'Text-only layout retained after language toggle');pubs.close();
+check(redirect('discoveries/study.html?study=apt-seq#main')==='research/study.html?study=apt-seq#main','Legacy study preserves ID/hash');
+check(redirect('minds/story.html?person=guoyan-luo')==='research/study.html?study=spark-seq','Interview redirects to study');
+check(redirect('minds/pi/')==='story/#pi','PI redirect');
+check(redirect('join/?source=old#apply')==='join-us/?source=old#apply','Legacy recruitment query/hash');
+const reduced=await open('index.html','en',true);check(reduced.timers.size===0,'Reduced motion');reduced.close();
+check(site.origins.locations.reduce((n,p)=>n+p.count,0)===site.origins.coverage.withHometown,'Aggregate count matches source');
+for(const s of site.studies)for(const asset of [s.cover,s.pdf,s.selectedImage].filter(Boolean))check(fs.existsSync(path.join(root,asset)),'Publication asset exists');
+console.log(`Passed ${assertions} assertions across ${htmlFiles().length} entry points and both languages, including /lab/ subpath.`);

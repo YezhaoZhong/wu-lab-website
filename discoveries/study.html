@@ -1,12 +1,9 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Discovery | Aptomics & Cell Atlas</title><meta name="description" content="Aptomics & Cell Atlas. Functional nucleic acid omics, molecular recognition and precision medicine.">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Probing Biology</title><link rel="canonical" href="../research/study.html"></head><body><p><a href="../research/study.html">Continue to Probing Biology</a></p><script>
+const destination = new URL("../research/study.html", location.href);
+const query = new URLSearchParams(location.search);
+const personStudies = {'guoyan-luo':'spark-seq','xiaoqiu-wu':'apt-seq','tongqing-li':'blocker-selex'};
 
-<link rel="icon" href="../assets/branding/aptomics-cell-atlas-logo.png">
-<script src="../theme.js?v=6a3fbc650e18"></script>
-<script src="../layout-scale.js?v=4177ad980805"></script>
-<link rel="stylesheet" href="../probe.css?v=fd187d99315c"><script type="module" src="../app.js?v=2fbf05262188"></script></head>
-<body data-page="study"><a class="skip-link" href="#main">Skip to content</a>
-<div id="app"><main id="main" class="loading"><p>Aptomics & Cell Atlas</p><p>Loading research and stories...</p></main></div>
-<noscript>This website requires JavaScript. Please enable it to browse our research. Contact: wuqin@him.cas.cn</noscript>
-</body></html>
+for (const [key,value] of query) if (!destination.searchParams.has(key)) destination.searchParams.append(key,value);
+if (location.hash && !destination.hash) destination.hash = location.hash;
+location.replace(destination.href);
+</script></body></html>
