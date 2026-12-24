@@ -113,7 +113,6 @@ const studies = Object.entries(original.studies).map(([id, study]) => {
 }).sort((a, b) => Number(b.year) - Number(a.year) || a.id.localeCompare(b.id));
 for (const s of studies) {
   if (editorial.selectedResearch.includes(s.id)) {
-    s.studentResearchStory = '这项工作的研究缘起与关键经历，将由参与研究的同学在此补充。';
     s.selectedImage = editorial.selectedImages[s.id] || s.cover;
   }
 }
@@ -234,6 +233,11 @@ const layoutVersion = createHash('sha256').update(fs.readFileSync(path.join(root
 for (const [file, [page, title]] of routes) {
   const depth = file.split('/').length - 1;
   const base = '../'.repeat(depth) || './';
+  if (page === 'target-2035') {
+    const official = 'https://www.thesgc.org/target2035';
+    write(file, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${official}"><title>Target 2035</title></head><body><a href="${official}">Visit Target 2035</a></body></html>\n`);
+    continue;
+  }
   if (redirects.has(file)) {
     const destination = base + redirects.get(file);
     write(file, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Probing Biology</title><link rel="canonical" href="${destination}"></head><body><p><a href="${destination}">Continue to Probing Biology</a></p><script>

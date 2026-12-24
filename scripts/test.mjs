@@ -47,6 +47,8 @@ async function open(route, lang = 'en', reduced = false, enableTranslations = tr
   await w.eval(`(async()=>{${appSource.replaceAll('import.meta.url', JSON.stringify('http://localhost' + prefix + 'app.js'))}\n})()`);
   await new Promise(resolve => setImmediate(resolve));
   check(!errors.length, `${route} ${lang}: ${errors}`);
+  check(!w.document.querySelector('.page-head h1 br'), 'Page titles have no forced line breaks');
+  if (w.document.querySelector('.join-intro')) check(!w.document.querySelector('.page-head'), 'Join Us duplicate title banner removed');
   check(![...w.document.querySelectorAll('a,button')].some(el => el.textContent.includes('\u2197')), 'Buttons and links have no northeast arrows');
   return { w, d:w.document, timers, close:() => w.close() };
 }
@@ -73,6 +75,10 @@ for (const savedLanguage of ['en', 'zh']) {
 }
 check(!site.researchers && !site.join, 'Unused interviews and duplicated recruitment data removed');
 for (const file of htmlFiles()) {
+  if (file === 'target-2035/index.html') {
+    check(read(file).includes('content="0;url=https://www.thesgc.org/target2035"'), 'Legacy Target route redirects to SGC');
+    continue;
+  }
   let route=file;
   if (file.endsWith('/study.html')) route+='?study=spark-seq';
   if (file.endsWith('/story.html')) route+='?person=guoyan-luo';
@@ -80,10 +86,15 @@ for (const file of htmlFiles()) {
   for (const lang of ['en','zh']) {
     const c=await open(route,lang);
     check(c.d.querySelectorAll('h1').length===1, `${route}: one h1`);
+    for (const carousel of c.d.querySelectorAll('.carousel')) {
+      const slides = carousel.querySelectorAll('.slide').length;
+      check(carousel.querySelectorAll('.dot').length === (slides > 1 ? slides : 0), 'Only multiple slides require dots');
+    }
     check(c.d.title.includes('Probing Biology') && !c.d.title.includes('Aptomics & Cell Atlas'), 'Browser brand');
     check(c.d.querySelectorAll('#nav a').length===7, 'Seven navigation links without Publications');
     const targetNav = c.d.querySelector('#nav .target2035-nav');
-    check(targetNav?.getAttribute('aria-label')==='Target 2035' && targetNav.href.endsWith('/target-2035/'), 'Target wordmark retains accessible name and local destination');
+    check(targetNav?.getAttribute('aria-label')==='Target 2035' && targetNav.href==='https://www.thesgc.org/target2035', 'Target wordmark links to SGC');
+    check(c.d.querySelector('footer a[href="https://www.thesgc.org/target2035"]'), 'Footer links to SGC');
     check(targetNav.querySelector('img')?.src.endsWith('/target2035-header.svg') && !targetNav.querySelector('.target2035-wordmark'), 'Target navigation uses the single-row supplied vector artwork');
     check(c.d.querySelector('.header-brand .brand-picture img')?.src.endsWith(site.logo), 'Header retains lab logo');
     check(c.d.querySelector('#nav a').href==='http://localhost/lab/', 'Vision targets home');
@@ -104,8 +115,16 @@ for (const file of htmlFiles()) {
 for(const lang of ['en','zh']) {
   const c=await open('index.html',lang);
   check(!c.d.querySelector('#home-story'), 'Homepage Story section removed');
+  check(c.d.querySelector('#home-selected-research-section + #target-2035 + .news-band'), 'Target section precedes news');
+  check(c.d.querySelector('#target-2035 .target-logo[href="https://www.thesgc.org/target2035"] img[src$="/target2035-original.png"]'), 'Original Target 2035 logo links to SGC');
+  check(c.d.querySelectorAll('#target-2035 a').length===2 && c.d.querySelector('#target-2035 .text-link[href="https://www.thesgc.org/target2035"]'), 'Only logo and official site links in Target section');
   check(c.d.querySelector('#nav a[href$="/story/"]'), 'Independent Story navigation retained');
-  check(!c.d.querySelector('.hero-art img,.hero-art video'), 'Empty future video slot');
+  check(c.d.querySelector('.intro-play[aria-controls="intro-film"]') && !c.d.querySelector('.hero-grid video'), 'Only play icon in hero grid');
+  const intro=c.d.querySelector('dialog#intro-film:not([open]) video[controls][playsinline][preload="none"]');
+  check(intro && !intro.autoplay && !intro.muted, 'Lab video starts on demand with audio');
+  for(const src of [intro.src,intro.poster]) {
+    check(src.startsWith('http://localhost/lab/assets/home/') && fs.existsSync(path.join(root,new URL(src).pathname.slice(prefix.length))), 'Local intro asset exists');
+  }
   check(c.d.querySelector('.hero-copy .handwritten').innerHTML==='Wonder for Science, Wonder in Life.','Single-line punctuated slogan');
   check(c.d.querySelectorAll('.handwritten').length===1,'Slogan only appears once on homepage');
   check(!c.d.querySelector('.hero-bottom'),'Hero discipline list and closer-look link removed');
@@ -113,14 +132,19 @@ for(const lang of ['en','zh']) {
   for(const list of c.d.querySelectorAll('.news-title-list--scroll')) check(list.hasAttribute('tabindex') === (list.children.length>5),'Overflowing homepage news list is keyboard scrollable');
   check(c.d.querySelector('#vision') && !c.d.querySelector('#vision .principles'),'Valid vision anchor');
   assert.deepEqual([...c.d.querySelectorAll('.vision-direction')].map(a=>a.dataset.direction),baseline.areas);
-  check(c.d.querySelectorAll('.vision-direction img[src$=".svg"]').length===4,'Four direction icons');
-  check(c.d.querySelectorAll('.student-research-story[lang="zh"]').length===3,'Three Chinese story placeholders');
+  for (const card of c.d.querySelectorAll('.vision-direction')) {
+    check(card.querySelector('img')?.src.endsWith('/assets/home/research/' + card.dataset.direction + '-symbol.webp'), 'Matching research artwork');
+  }
+  check(!c.d.querySelector('.student-research-story'), 'No editorial placeholders on home');
   const slider=c.d.querySelector('#home-selected-research');slider.querySelector('[data-slide="1"]').click();
   check(slider.querySelector('.carousel-track').style.transform==='translateX(-100%)','Horizontal carousel');
   check([...c.timers.values()].some(timer=>timer.ms===4000),'Four-second interval');
   c.d.querySelector('#menu').click();check(c.d.querySelector('#nav').classList.contains('open'),'Menu expands');
   c.d.querySelector('#menu').dispatchEvent(new c.w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));check(!c.d.querySelector('#nav').classList.contains('open'),'Escape closes menu');c.close();
   const s=await open('story/',lang);
+  check(!s.d.querySelector('.culture-mosaic'),'Story photo wall removed');
+  check(s.d.querySelector('#culture .carousel'),'Story activity carousel retained');
+  check(s.d.querySelectorAll('#culture a.activity-cover[href]').length===site.activities.length,'Every activity cover opens its detail');
   check(s.d.querySelector('#pi .pi-name').textContent==='Qin Wu / 吴芩','Both PI names');
   check(s.d.querySelectorAll('.pi-bio-grid article').length===2,'PI biography embedded');
   check(s.d.querySelectorAll('.pi-selected-grid article').length===3,'PI selected papers retained');
@@ -141,7 +165,11 @@ check(pubs.d.querySelectorAll('.pub-item').length>0,'URL filters restore');
 pubs.d.querySelector('#clear-filters').click();check(pubs.d.querySelectorAll('.pub-item').length===20,'All publications visible');
 check(!pubs.d.querySelector('#pub-results img,[data-mode]'),'Text-only publications without image controls');
 check(pubs.d.querySelector('#nav a[aria-current="page"]').textContent==='Research','Publication page belongs to Research navigation');
-check(pubs.d.querySelectorAll('.pub-links a').length===60,'All PDF, DOI and study links retained');
+check(!pubs.d.querySelector('.full-authors a'),'Publication author lists omit source links');
+for (const item of pubs.d.querySelectorAll('.pub-item')) {
+  check(item.querySelector('.full-authors p')?.textContent.trim(), 'Full author names retained');
+  assert.deepEqual([...item.querySelectorAll('.pub-links a')].map(a=>a.textContent), ['DOI','PDF']);
+}
 check(!pubs.d.querySelector('.student-research-story'),'No placeholders in ordinary papers');
 pubs.d.querySelector('#query').value='SPARK';pubs.d.querySelector('#query').dispatchEvent(new pubs.w.Event('input'));check(pubs.d.querySelectorAll('.pub-item').length===1,'Search works');
 pubs.d.querySelector('#area').value='design';pubs.d.querySelector('#area').dispatchEvent(new pubs.w.Event('input'));check(pubs.d.querySelector('.empty-state'),'Combined empty state');

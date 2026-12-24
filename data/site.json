@@ -540,7 +540,6 @@
         "height": 665,
         "pdf_sha256": "65c3a7cfee15ee737f031fa84c97e95641354cf6d396185c47fe6a8005077a3c"
       },
-      "studentResearchStory": "这项工作的研究缘起与关键经历，将由参与研究的同学在此补充。",
       "selectedImage": "assets/publications/selected/spark-seq-summary.png"
     },
     {
@@ -695,7 +694,6 @@
         "height": 859,
         "pdf_sha256": "eba9ec6c89f7790274119143890140c37397a2acea9dda7927c93ad2ecc4cfc2"
       },
-      "studentResearchStory": "这项工作的研究缘起与关键经历，将由参与研究的同学在此补充。",
       "selectedImage": "assets/publications/selected/apt-seq-abstract.png"
     },
     {
@@ -1917,7 +1915,6 @@
         "height": 433,
         "pdf_sha256": "ac9db80f57382df11cfc2c6b9561accf9943c16b6f9d2a902647491ad979bd11"
       },
-      "studentResearchStory": "这项工作的研究缘起与关键经历，将由参与研究的同学在此补充。",
       "selectedImage": "assets/publications/covers-subfigure/li-et-al-2024-blocker-selex-a-structure-guided-strategy-for-developing-inhibitory-aptamers-disrupting-undruggable.png"
     },
     {

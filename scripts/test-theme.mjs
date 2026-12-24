@@ -22,7 +22,9 @@ for (const surface of ['paper', 'soft', 'surface']) {
 }
 check(tokens.navy, tokens.cyan, 4.5, 'Primary button / active control');
 check(tokens.navy, tokens['accent-hover'], 4.5, 'Primary button hover');
-check(tokens['accent-hover'], tokens.soft, 4.5, 'Outline button hover');
+check(tokens.paper, tokens.ink, 4.5, 'Dark outline button hover');
+check(light.paper, light.ink, 4.5, 'Light outline button hover');
+check(light.navy, '#ffffff', 4.5, 'Light hero outline button hover');
 check(tokens['figure-ink'], tokens['figure-paper'], 4.5, 'Brand text on image panel');
 check('#506773', tokens['figure-paper'], 4.5, 'Image-panel caption');
 check(tokens.ink, '#174449', 4.5, 'Activity title on teal gradient end');
@@ -33,6 +35,6 @@ for (const surface of ['paper', 'soft', 'surface']) {
 }
 check('#ffffff', light.cyan, 4.5, 'Light button text');
 assert.match(css, /color-scheme:dark/);
-assert.match(css, /\.button\.outline:hover\{[^}]*color:var\(--accent-hover\)/);
+assert.match(css, /\.button\.outline:hover\{background:var\(--ink\);color:var\(--paper\)/);
 assert.doesNotMatch(css, /filter:\s*(invert|hue-rotate)/);
 console.log(`PASS: ${count} palette contrast pairs. This does not replace rendered-page visual QA.`);

@@ -40,3 +40,11 @@ output.set('height', str(canvas_height))
 destination = root_dir / 'assets/branding/target2035-header.svg'
 ET.ElementTree(output).write(destination, encoding='unicode')
 print(f'Generated {destination.name}: single row, original colors, 15% wider')
+dark_output = copy.deepcopy(output)
+dark_row = dark_output.find(tag('g'))
+dark_target = dark_row[1][0]
+assert dark_target.get('fill') == '#023560'
+dark_target.set('fill', '#ffffff')
+dark_destination = destination.with_name('target2035-header-dark.svg')
+ET.ElementTree(dark_output).write(dark_destination, encoding='unicode')
+print(f'Generated {dark_destination.name}: only TARGET lettering changed to white')
