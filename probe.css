@@ -104,6 +104,11 @@ main :is(.direction-paper,.research-row,.pi-selected-grid,.article-layout,.resou
 @supports(height:1cap){#nav .target2035-nav img{height:1.8225cap}}
 .language{margin-left:12px;min-width:36px}
 .menu-toggle{display:none}
+.research-nav{display:flex;align-items:center;position:relative}
+#research-links{position:absolute;top:100%;left:-16px;min-width:190px;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:5px;box-shadow:0 10px 24px #071c2c18}
+#nav #research-links a{display:block;padding:9px 14px;border:0;border-radius:3px}
+#nav #research-links a:last-child{border-top:1px solid var(--line);margin-top:4px}
+#nav #research-links a:is(:hover,:focus-visible,[aria-current]){background:var(--soft);color:var(--cyan)}
 .home-hero,html[data-theme="light"] .home-hero{
   --hero-shade:rgba(12,14,18,.45);
   background:linear-gradient(var(--hero-shade),var(--hero-shade)),var(--navy) url("assets/home/hero-background.png") center / cover no-repeat;
@@ -191,8 +196,8 @@ html[data-theme="light"] .research-constellation:before{display:none}
 @keyframes vision-diffusion{from{transform:scale(.25);opacity:0}35%{opacity:.85}to{transform:scale(1);opacity:1}}
 /* Anchor the artwork to the empty grid cell, not to each SVG's dimensions. */
 .molecular-field{
-  grid-area:1/2/3/3;position:absolute;inset:0;pointer-events:none;
-  color:var(--cyan);--density:.38;--unit:clamp(.37px,.43vw,.54px);
+  grid-area:1/2/3/3;position:absolute;inset:-6% -12%;pointer-events:none;
+  color:var(--cyan);--density:.38;--unit:clamp(.54px,.63vw,.79px);
 }
 html[data-theme="light"] .molecular-field{color:#096875;--density:.53}
 .molecular-fragment{
@@ -203,14 +208,14 @@ html[data-theme="light"] .molecular-field{color:#096875;--density:.53}
 .molecular-fragment text{font-family:sans-serif;font-weight:600;fill:currentColor;stroke:none}
 .molecular-fragment:has(text):not(.fragment-backbone) path{stroke-width:2.6}
 /* Share the base scale, but vary the outward arc and the final drift. */
-.fragment-adenine{--x:3%;--y:27%;--size:191;--turn:-14deg;--arc:48deg;--delay:.24s}
-.fragment-thymine{--x:85%;--y:16%;--size:164;--turn:12deg;--arc:-62deg;--delay:.4s}
-.fragment-guanine{--x:24%;--y:81%;--size:226;--turn:8deg;--arc:36deg;--delay:.36s}
-.fragment-cytosine{--x:98%;--y:72%;--size:164;--turn:-17deg;--arc:-40deg;--delay:.12s}
-.fragment-dna{--x:41%;--y:15%;--size:224;--turn:33deg;--arc:-30deg}
-.fragment-hairpin{--x:63%;--y:85%;--size:184;--turn:-36deg;--arc:60deg;--delay:.2s}
-.fragment-backbone{--x:7%;--y:56%;--size:118;--turn:-30deg;--arc:-72deg;--delay:.1s}
-.fragment-quadruplex{--x:92%;--y:43%;--size:112;--turn:18deg;--arc:78deg;--delay:.5s}
+.fragment-adenine{--x:8%;--y:32%;--size:130;--turn:-14deg;--arc:48deg;--delay:.24s}
+.fragment-thymine{--x:83%;--y:18%;--size:152;--turn:12deg;--arc:-62deg;--delay:.4s}
+.fragment-guanine{--x:15%;--y:81%;--size:245;--turn:8deg;--arc:36deg;--delay:.36s}
+.fragment-cytosine{--x:96%;--y:78%;--size:115;--turn:-17deg;--arc:-40deg;--delay:.12s}
+.fragment-dna{--x:38%;--y:13%;--size:314;--turn:33deg;--arc:-30deg}
+.fragment-aptamer{--x:69%;--y:83%;--size:263;--turn:23deg;--arc:60deg;--delay:.2s}
+.fragment-backbone{--x:5%;--y:56%;--size:112;--turn:-30deg;--arc:-72deg;--delay:.1s}
+.fragment-quadruplex{--x:94%;--y:46%;--size:156;--turn:18deg;--arc:78deg;--delay:.5s}
 .vision-research.revealed .molecular-fragment{
   animation:molecule-diffusion var(--entry,4.4s) cubic-bezier(.18,.8,.28,1) var(--delay,0s) backwards,
             molecule-float var(--period,8s) ease-in-out var(--delay,0s) infinite alternate;
@@ -227,11 +232,11 @@ html[data-theme="light"] .molecular-field{color:#096875;--density:.53}
   to{translate:calc(-50% + var(--dx,10px)) calc(-50% + var(--dy,-10px))}
 }
 @media(max-width:900px){
-  .molecular-field{grid-area:1/1/2/-1;max-width:480px;margin:auto;--unit:clamp(.24px,.75vw,.4px)}
+  .molecular-field{grid-area:1/1/2/-1;inset:0;max-width:480px;margin:auto;--unit:clamp(.34px,1.05vw,.56px)}
   .molecular-fragment{display:none}
-  .fragment-adenine,.fragment-thymine{display:block;--y:47%;--dx:0px;--dy:6px}
-  .fragment-adenine{--x:10%}
-  .fragment-thymine{--x:90%}
+  .molecular-field :is(.fragment-aptamer,.fragment-thymine){display:block;--y:47%;--dx:0px;--dy:5px}
+  .fragment-aptamer{--x:11%;--size:194}
+  .fragment-thymine{--x:92%;--size:114}
 }
 @media(max-width:330px){.molecular-field{display:none}}
 @media(prefers-reduced-motion:reduce){.vision-research.revealed .molecular-fragment{animation:none}}
@@ -241,6 +246,9 @@ html[data-theme="light"] .molecular-field{color:#096875;--density:.53}
 .vision-research .constellation-card{display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(188px,16vw,220px);padding:84px 20px 18px;border:1px solid var(--line);border-radius:4px;background:#07131e;position:relative;isolation:isolate;overflow:hidden;color:#fff;transition:border-color .25s,box-shadow .25s,transform .6s,opacity .6s}
 .vision-research .constellation-card:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#020917fa 0%,rgba(2,9,23,.78) 26%,transparent 68%),linear-gradient(90deg,#02091799,transparent 85%);pointer-events:none}
 .vision-research .constellation-card p{text-wrap:pretty;color:#f0f4f7}
+html[data-theme="light"] .vision-research .constellation-card{background:var(--paper);color:var(--ink)}
+html[data-theme="light"] .vision-research .constellation-card:after{background:linear-gradient(0deg,var(--paper),color-mix(in srgb,var(--paper) 90%,transparent) 27%,transparent 62%)}
+html[data-theme="light"] .vision-research .constellation-card p{color:var(--ink)}
 .constellation-card[data-direction="discover"]{grid-column:1;grid-row:1}
 .constellation-card[data-direction="design"]{grid-column:3;grid-row:1}
 .constellation-card[data-direction="engineer"]{grid-column:1;grid-row:2}
@@ -333,10 +341,18 @@ html[data-theme="light"] .molecular-field{color:#096875;--density:.53}
 .publication-controls{display:flex;justify-content:space-between;gap:20px;align-items:center;padding:28px 0}
 .publication-controls p{font-size:var(--type-note);margin:0}
 .pub-list{display:flex;flex-direction:column;gap:16px}
-.pub-item{background:var(--surface);padding:24px;border-bottom:1px solid var(--line);min-width:0}
-.pub-item h3{font-size:var(--type-card);line-height:1.45;margin:0 0 8px}
+.pub-item{--inset:24px;background:var(--surface);border-bottom:1px solid var(--line);min-width:0}
+.pub-item>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;cursor:pointer;padding:18px var(--inset);list-style:none}
+.pub-item>summary::-webkit-details-marker{display:none}
+.pub-item>summary::after{content:"+";grid-area:1/2/3/3;align-self:center;color:var(--blue);font-size:1.4rem}
+.pub-item[open]>summary::after{content:"−"}
+.pub-title{font:600 var(--type-card)/1.45 var(--sans);overflow-wrap:anywhere}
+.pub-item>summary:is(:hover,:focus-visible),.pub-item[open]>summary{color:var(--blue);background:var(--soft)}
+.pub-body{padding:0 var(--inset) 20px}
+.pub-body .pub-summary{padding:18px 0;margin-bottom:14px;border-block:1px solid var(--line);line-height:1.7;color:var(--ink)}
+.pub-summary strong{color:var(--blue);margin-inline-end:.45em}
 .pub-item p{margin-bottom:8px;color:var(--muted)}
-.pub-item .eyebrow{font-size:var(--type-note);letter-spacing:.06em}
+.pub-item .eyebrow{font-size:var(--type-note);letter-spacing:.06em;margin:0;overflow-wrap:anywhere}
 .pub-authors{font-size:1rem}
 .full-authors{margin:12px 0 18px;font-size:1rem;line-height:1.7;overflow-wrap:anywhere}
 .publication-section :is(.full-authors summary,.small-note,.author-source){font-size:var(--type-note)}
@@ -481,7 +497,7 @@ html[data-theme="light"] .molecular-field{color:#096875;--density:.53}
  .filter-bar{grid-template-columns:1fr 1fr;gap:14px}.filter-bar label:first-child{grid-column:1/-1}
  .publication-controls{display:block}.publication-controls p{margin-bottom:16px}
  .pub-list{gap:12px}
- .pub-item{padding:16px;overflow-wrap:anywhere}.pub-item h3{font-size:var(--type-card)}.origin-map{min-height:220px}
+ .pub-item{--inset:16px;overflow-wrap:anywhere}.origin-map{min-height:220px}
  .news-grid{grid-template-columns:1fr}
  .carousel .news-card{padding:25px;min-height:340px}.news-card h3{font-size:var(--type-card)}
  .vertical .carousel-window,.vertical .carousel-track,.vertical .slide,.vertical .carousel-dots{height:460px}
@@ -502,11 +518,10 @@ html[data-theme="light"] .molecular-field{color:#096875;--density:.53}
 .pi-profile-portrait{display:block;width:100%;height:auto;aspect-ratio:4/4.8;object-fit:cover;background:var(--surface)}
 .pi-profile-intro .pi-name{font:clamp(1.4rem,2.5vw,2.5rem)/1.05 var(--serif);margin:.2em 0}
 .pi-profile-intro .large-text{font:clamp(1.4rem,2vw,2rem)/1.45 var(--serif);max-width:26ch}
-.pi-bio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(35px,6vw,100px);border-top:1px solid var(--line)}
+.pi-bio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(35px,6vw,100px);padding-block:0}
 .pi-bio-grid article{min-width:0}
 .pi-bio-grid article h2{font:600 var(--type-card)/1.4 var(--sans);margin:.25em 0 .75em}
 .pi-bio-grid article>p:last-child{max-width:70ch;line-height:1.8}
-.pi-selected{border-top:1px solid var(--line)}
 .pi-selected .section-heading{margin-bottom:34px}
 .pi-selected .section-heading h2{font:500 var(--type-section)/1.2 var(--serif);margin:.3em 0 0}
 .pi-selected-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
@@ -569,7 +584,7 @@ html[data-theme="light"] .molecular-field{color:#096875;--density:.53}
 .news-card{padding:0!important}.news-card-media{height:auto}.news-card-media img{height:100%;width:100%}
 .page-head h1,.join-intro h1{font-size:var(--type-page);line-height:1.25;max-width:100%;text-wrap:balance;overflow-wrap:anywhere}
 .target-columns{display:grid;grid-template-columns:minmax(240px,30%) minmax(0,1fr);align-items:center;gap:clamp(28px,5vw,76px)}
-.target-logo{display:block;width:100%;max-width:340px;justify-self:center;background:#fff;overflow:hidden}
+.target-logo{display:block;width:100%;max-width:340px;justify-self:center;background:color-mix(in srgb,var(--soft) 42%,transparent);overflow:hidden;border-radius:4px}
 .target-logo img{display:block;width:100%;height:auto}
 .target-columns h2{margin-bottom:14px}
 .target-columns p{max-width:68ch}
@@ -665,25 +680,56 @@ a[href]:focus-visible img{scale:1.025;filter:brightness(1.08)}
   .vision-research .constellation-card{padding:104px 12px 14px;justify-content:flex-start}
   .vision-research .constellation-card img{height:112px;object-position:55% top}
   .vision-research .constellation-card:after{background:linear-gradient(180deg,transparent 66px,#07131e 112px)}
+  html[data-theme="light"] .vision-research .constellation-card:after{background:linear-gradient(180deg,transparent 66px,var(--paper) 112px)}
   .vision-research .constellation-card p{font-size:var(--type-note);line-height:1.45}
 }
 .news-title-list{list-style:none;padding:0;margin:28px 0}
 .news-title-list li{margin:0;border-bottom:1px solid var(--line)}
 .news-title-list a{display:block;padding:16px 0;overflow-wrap:anywhere}
-.news-title-list--scroll a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .news-title-list a:hover{background:var(--soft);color:var(--cyan)}
-.news-title-list--scroll{--news-row-height:3.75rem;max-height:calc(var(--news-row-height)*5);overflow-y:auto;overflow-x:hidden;scroll-snap-type:y proximity;scrollbar-width:thin;scrollbar-color:var(--control-line) transparent}
-.news-title-list--scroll li{height:var(--news-row-height);scroll-snap-align:start}
-.news-title-list--scroll a{height:100%;padding:0 12px;line-height:calc(var(--news-row-height) - 1px)}
-.news-title-list--scroll a:focus-visible{outline-offset:-3px}
+.news-ticker{display:grid;overflow:hidden;list-style:none;padding:0;margin:12px 0 0;border-block:1px solid var(--line);touch-action:pan-y pinch-zoom}
+.news-ticker li{grid-area:1/1;min-width:0;margin:0}
+.news-ticker li[inert]{transform:translateX(100%);pointer-events:none}
+.news-ticker a{display:flex;align-items:center;gap:16px;min-height:44px;white-space:nowrap;outline-offset:-3px}
+.news-ticker span{overflow:hidden;text-overflow:ellipsis}
+.news-ticker time{margin-left:auto;flex:none;color:var(--muted);font-size:var(--type-note);font-variant-numeric:tabular-nums}
 .news-category{margin-bottom:44px}
 .resource-list,.recruitment-directions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px}
 .resource-list article,.recruitment-directions article{border-top:1px solid var(--line);padding-top:24px}
-.activity-category{margin-bottom:56px}
+.activity-category + .activity-category{margin-top:var(--section-space)}
+.activity-category h2{margin-bottom:14px}
+.activity-category ul{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.activity-category li{margin:0;border-bottom:1px solid var(--line)}
+.activity-entry{display:grid;grid-template-columns:clamp(64px,8vw,112px) minmax(0,1fr) auto;align-items:center;gap:clamp(16px,3vw,44px);padding-block:24px}
+.activity-entry time{color:var(--blue);font:var(--type-section)/1.3 var(--serif)}
+.activity-description{grid-column:2}
+.activity-description h3{margin:0 0 6px;overflow-wrap:anywhere}
+.activity-description p{margin:0;max-width:72ch;color:var(--muted)}
+.activity-entry img{
+  width:clamp(140px,17vw,216px);height:auto;aspect-ratio:17/10;
+  object-fit:cover;object-position:center 55%;border-radius:4px;
+}
+.activity-entry img[src$="women-in-science-2026.webp"]{object-position:center 66%}
+.activity-entry img[src$="women-in-science-2025.webp"]{object-position:center 80%}
+.activity-entry img[src$="women-in-science-2024.webp"]{object-position:center 74%}
+.activity-entry:is(:hover,:focus-visible) h3{color:var(--blue)}
+@media(max-width:700px){
+  .activity-entry{grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding-block:18px}
+  .activity-entry time{font:600 var(--type-note)/1.5 var(--sans);grid-column:1;align-self:end}
+  .activity-entry:has(time) h3{align-self:start}
+  .activity-description{display:contents}
+  .activity-description h3{grid-column:1;margin:0}
+  .activity-entry img{grid-column:2;grid-row:1/3;width:clamp(84px,26vw,144px)}
+  .activity-entry:not(:has(time)) img{grid-row:1}
+  .activity-description p{grid-column:1/-1}
+}
 @media(max-width:1200px){
  .menu-toggle{display:block}
  #nav{display:none;position:absolute;top:100%;left:0;right:0;padding:20px 32px;background:var(--soft);border-bottom:1px solid var(--line);flex-wrap:wrap}
- #nav.open{display:flex}
+ #nav.open{display:flex;flex-direction:column;align-items:stretch;gap:0;flex-wrap:nowrap;max-height:75vh;overflow-y:auto}
+ .research-nav{flex-wrap:wrap;justify-content:space-between}
+ .research-nav>a{width:100%}
+ #research-links{position:static;width:100%;box-shadow:none}
  .language{margin-left:0}
 }
 @media(max-width:1000px){.hero-grid{grid-template-columns:minmax(0,1fr);padding-bottom:48px}}

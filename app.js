@@ -20,11 +20,20 @@ const areaURL = id => url(`research/${id}/`);
 const more = () => t('Show more', '展开更多');
 const link = (path, text, cls = 'text-link') => `<a class="${cls}" href="${esc(url(path))}">${text}</a>`;
 const kicker = text => `<p class="eyebrow">${text}</p>`;
-const head = (label, title, lead = '') => `<section class="page-head wrap">${kicker(label)}<h1>${title.replace(/<br\s*\/?\s*>/gi, ' ')}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</section>`;
+const head = (title, lead = '', meta = '') => `<section class="page-head wrap">${meta ? kicker(meta) : ''}<h1>${title.replace(/<br\s*\/?\s*>/gi, ' ')}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</section>`;
 const sectionHead = (label, title, extra = '') => `<div class="section-heading"><div>${label ? kicker(label) : ''}<h2>${title}</h2></div>${extra}</div>`;
 const slogan = () => '<span class="handwritten">Wonder for Science, Wonder in Life.</span>';
 function brand() {
   return `<div class="brand-lockup"><span class="brand-picture"><img src="${url(data.logo)}" alt="" fetchpriority="high"></span><span class="brand-words"><strong>Probing Biology</strong><span lang="zh">功能核酸组学团队</span></span></div>`;
+}
+function researchNav(active) {
+  const items = data.areas.map(a => [areaURL(a.id), a.title, 'area:' + a.id]);
+  items.push([url('research/publications/'), 'Publications', 'publications']);
+  return `<div class="research-nav">
+    <a href="${url('research/')}" aria-controls="research-links" aria-expanded="false" ${active === 'research' ? 'aria-current="page"' : ''}>Research</a>
+    <div id="research-links" hidden>${items.map(([href, label, id]) =>
+      `<a href="${href}" ${page === id ? 'aria-current="page"' : ''}>${esc(label)}</a>`).join('')}</div>
+  </div>`;
 }
 function header() {
   const active = page === 'publications' || page.startsWith('area') || page.startsWith('study') ? 'research' : ['activity', 'culture'].includes(page) ? 'story' : page.startsWith('news:') ? 'news' : page;
@@ -33,6 +42,7 @@ function header() {
     <span class="brand-divider" aria-hidden="true"></span><img class="header-institution" src="${url('assets/branding/HIMCASlogo2.png')}" alt="${t('Hangzhou Institute of Medicine, CAS', '中国科学院杭州医学研究所')}"></div>
     <div class="header-actions"><button id="menu" class="plain-button menu-toggle" aria-controls="nav" aria-expanded="false">${t('Menu', '菜单')}</button>
     <nav id="nav" aria-label="${t('Main navigation', '主导航')}">${[['', 'Vision'], ['research', 'Research'], ['story', 'Story'], ['resources', 'Resources'], ['target-2035', 'Target 2035'], ['news', 'Latest News'], ['join-us', 'Join Us']].map(([route, name]) =>
+      route === 'research' ? researchNav(active) :
       `<a href="${route === 'target-2035' ? targetURL : url(route ? route + '/' : '')}" ${route === 'target-2035' ? 'class="target2035-nav" aria-label="Target 2035"' : ''} ${active === (route === 'join-us' ? 'join' : route || 'home') ? 'aria-current="page"' : ''}>${route === 'target-2035' ? `<img src="${url('assets/branding/target2035-header.svg')}" alt="">` : name}</a>`).join('')}</nav>
     <button id="language" class="plain-button language" ${languageSwitchEnabled ? '' : 'hidden disabled'} aria-label="${t('Switch to Chinese', 'Switch to English')}">${t('中文', 'EN')}</button>
     <button id="theme-toggle" class="plain-button theme-toggle" type="button"></button></div>
@@ -77,15 +87,12 @@ function home() {
         <path stroke-width="3" d="M35 5C35 22 65 33 65 50S35 78 35 95"/>
         <path stroke-width="3" opacity=".65" d="M65 5C65 22 35 33 35 50S65 78 65 95"/>
       </svg>
-      <svg class="molecular-fragment fragment-hairpin" viewBox="0 0 100 100">
-        <!-- Schematic folded aptamer, not a sequence-specific prediction. -->
-        <g transform="rotate(20 50 50)">
-          <path stroke-width="2.1" d="M27 91 Q43 94 43 81 V65 Q43 57 34 55 L20 41
-            C-4 37 15 9 26 24 Q29 27 30 31 L44 45 Q56 51 56 38 V21
-            C42 1 83 -4 70 21 V38 Q81 44 73 54 Q57 56 57 65 V81 Q57 90 72 86"/>
-          <path stroke-width="1.4" d="M43 81H57 M43 73H57 M43 65H57
-            M34 55L44 45 M27 48L37 38 M20 41L30 31 M56 38H70 M56 30H70 M56 22H70"/>
-        </g>
+      <svg class="molecular-fragment fragment-aptamer" viewBox="0 0 112 116">
+        <!-- Secondary structure motif: one strand, three stems, two hairpins. -->
+        <path stroke-width="2.5" d="M38 105 Q53 105 53 92 V76 Q53 66 43 66 H27
+          A13 13 0 1 1 27 50 H43 Q57 50 57 37 V28 A13 13 0 1 1 73 28 V39
+          C73 47 88 45 88 57 S69 65 69 77 V93 Q69 102 80 103"/>
+        <path stroke-width="1.7" opacity=".8" d="M53 92H69 M53 84H69 M33 50V66 M41 50V66 M57 30H73 M57 38H73"/>
       </svg>
       <svg class="molecular-fragment fragment-quadruplex" viewBox="0 0 100 100">
         <path d="M16 90V38 Q0 12 34 20 V70 M66 70V20 Q100 12 84 38 V90 M34 70 Q50 98 66 70"/>
@@ -144,18 +151,23 @@ function home() {
       </svg>
     </div>
     <div class="constellation-core"><h2>${t('<span>One vision.</span><span>Four directions.</span>', '<span>一个愿景，</span><span>四个方向。</span>')}</h2></div>
-    ${data.areas.map(a => `<a class="vision-direction constellation-card" data-direction="${a.id}" href="${areaURL(a.id)}"><img src="${url(`assets/home/research/${a.id}-symbol.webp`)}" width="834" height="466" alt="" loading="lazy"><h3>${esc(a.title)}</h3><p>${esc(local(a.subtitle))}</p></a>`).join('')}</div></div></section>
+    ${data.areas.map(a => `<a class="vision-direction constellation-card" data-direction="${a.id}" href="${areaURL(a.id)}">
+      <picture>
+        <source media="${document.documentElement.dataset.theme === 'light' ? 'all' : 'not all'}" srcset="${url(`assets/home/research/${a.id}-symbol-light.webp`)}">
+        <img src="${url(`assets/home/research/${a.id}-symbol.webp`)}" width="834" height="466" alt="" loading="lazy">
+      </picture>
+      <h3>${esc(a.title)}</h3><p>${esc(local(a.subtitle))}</p></a>`).join('')}</div></div></section>
     <section class="section" id="home-selected-research-section"><div class="wrap">${sectionHead('', 'Selected Research', link('research/publications/', t('Browse publications', '查看全部论文')))}<p>${t('From questions to discoveries.', '从问题走向发现。')}</p>
     ${carousel(['spark-seq', 'apt-seq', 'blocker-selex'].map((id, i) => scienceCard(findStudy(id), `0${i + 1} /`, true)), 'home-selected-research')}</div></section>
     ${target2035()}
-    <section class="section news-band"><div class="wrap">${sectionHead('', 'Latest News', link('news/', t('All news', '全部新闻')))}${newsCarousel(data.news.filter(n => n.important && n.image), 'home-news')}${newsList(data.news.filter(n => !n.important || !n.image), t('Latest news; scroll for more', '最新动态；滚动查看更多'))}</div></section>
+    <section class="section news-band"><div class="wrap">${sectionHead('', 'Latest News', link('news/', t('All news', '全部新闻')))}${newsCarousel(data.news.filter(n => n.important && n.image), 'home-news')}${newsTicker(data.news.filter(n => !n.important || !n.image).sort((a,b) => b.date.localeCompare(a.date)).slice(0, 5))}</div></section>
     ${joinCallout(true)}`;
 }
 function joinCallout(home = false) {
   return `<section><a class="join-callout publications-callout" href="${url('join-us/')}" aria-labelledby="join-callout-title"><div class="wrap publications-callout-inner"><div>${home ? '' : kicker('YOUR NEXT CHAPTER')}<h2 id="join-callout-title">${t('Bring your curiosity. Join us.', '带上你的好奇心，加入我们。')}</h2><p>${t('Shape the next discovery with us.', '与我们一起，开启下一次发现。')}</p></div><span class="publications-callout-arrow" aria-hidden="true">&rarr;</span></div></a></section>`;
 }
 function research() {
-  return `${head('RESEARCH / FOUR CONNECTED DIRECTIONS', t('From recognition<br>to <em>regulation.</em>', '从分子识别<br>到<em>功能调控。</em>'), t('We uncover molecular interactions and engineer functional nucleic acids for biology and medicine.', '我们揭示分子相互作用，设计与构建功能核酸，服务于生物学与医学。'))}
+  return `${head(t('From recognition<br>to <em>regulation.</em>', '从分子识别<br>到<em>功能调控。</em>'), t('We uncover molecular interactions and engineer functional nucleic acids for biology and medicine.', '我们揭示分子相互作用，设计与构建功能核酸，服务于生物学与医学。'))}
     <div class="wrap section">${data.areas.map((a, i) => `<section class="research-row"><div><h2><a href="${areaURL(a.id)}">${a.title}</a></h2>${lang === 'zh' ? `<h3 lang="zh">${esc(a.subtitle.zh)}</h3><p lang="en"><em>${esc(a.subtitle.en)}</em></p>` : `<h3>${esc(a.subtitle.en)}</h3>`}<p>${esc(local(a.lead))}</p>
       <p class="small-note research-keywords" lang="en">${a.keywords.map(esc).join(' · ')}</p>
       ${lang === 'zh' ? `<p class="small-note research-backgrounds">${esc(a.overviewZh.backgrounds)}</p>` : ''}${link(`research/${a.id}/`, t('Explore this direction', '探索研究方向'), 'button outline')}</div>
@@ -177,11 +189,11 @@ function areaPage(id) {
   const contextual = remaining.filter(s => ['molecular-medicine-era', 'prmt-review', 'drug-resistance-protocol'].includes(s.id));
   const related = remaining.filter(s => !contextual.includes(s));
   const publicationList = items => items.map(s => `<article class="direction-paper"><div><p class="eyebrow">${esc(s.journal)} · ${s.year}</p><h3><a href="${studyURL(s.id)}">${esc(local(s.article).title)}</a></h3><p>${esc(s.publication.title)}</p></div>${link(`research/study.html?study=${encodeURIComponent(s.id)}`, t('Read study', '阅读研究'), 'text-link')}</article>`).join('');
-  return `${head('RESEARCH / ' + a.title.toUpperCase(), a.title, `${esc(a.subtitle.en)}${lang === 'zh' ? `<br><span lang="zh">${esc(a.subtitle.zh)}</span>` : ''}`)}
+  return `${head(a.title, `${esc(a.subtitle.en)}${lang === 'zh' ? `<br><span lang="zh">${esc(a.subtitle.zh)}</span>` : ''}`)}
     <section class="wrap direction-focus" aria-labelledby="direction-focus-title"><div class="direction-focus-copy">${kicker(t('RESEARCH FOCUS', '研究重点'))}<h2 id="direction-focus-title">${esc(local(a.focus.heading))}</h2><p>${esc(local(a.lead))}</p><ul class="direction-topics">${local(a.focus.topics).map(topic => `<li>${esc(topic)}</li>`).join('')}</ul></div>
       <figure class="direction-focus-art"><img src="${url(`assets/research-concepts/${a.id}.png`)}" alt="${esc(local(a.focus.heading))}" fetchpriority="high"></figure>
       <ol class="direction-process" aria-label="${t('Research approach', '研究思路')}">${local(a.focus.steps).map(step => `<li>${esc(step)}</li>`).join('')}</ol></section>
-    <section class="wrap section direction-results">${sectionHead(t('SELECTED RESEARCH', '代表性研究'), t('Research in focus', '代表性成果'))}<div class="direction-result-list">${featured.map(s => directionResult(s, a)).join('')}</div>
+    <section class="wrap section direction-results">${sectionHead('', t('Research in focus', '代表性成果'))}<div class="direction-result-list">${featured.map(s => directionResult(s, a)).join('')}</div>
       ${related.length ? `<details class="direction-more"><summary>${t('More related studies', '更多相关研究')} <span>(${related.length})</span></summary><div>${publicationList(related)}</div></details>` : ''}
       ${contextual.length ? `<details class="direction-more"><summary>${t('Reviews, perspectives & protocols', '相关综述、观点与实验方法')} <span>(${contextual.length})</span></summary><div>${publicationList(contextual)}</div></details>` : ''}</section>
     <section class="wrap section">${sectionHead('CONNECTED DIRECTIONS', t('Keep exploring.', '继续探索。'))}<div class="tag-row">${data.areas.filter(x => x.id !== id).map(x => link(`research/${x.id}/`, x.title, 'button outline')).join('')}</div></section>`;
@@ -200,8 +212,8 @@ function studyPage(id) {
   const s = findStudy(id);
   if (!s) return notFound();
   const article = local(s.article);
-  return `<div class="wrap breadcrumbs">${link('research/', 'Research')}<span>/</span>${link('research/publications/', 'All Publications')}</div>
-    ${head(`${esc(s.journal)} / ${s.year}`, esc(article.title))}
+  return `<div class="wrap breadcrumbs">${link('research/', 'Research')}${link('research/publications/', 'All Publications')}</div>
+    ${head(esc(article.title))}
     <article class="wrap article-layout"><aside><p class="eyebrow">${t('Publication', '论文信息')}</p><p>${esc(s.publication.title)}</p><p>${esc(s.citation)}</p><p>${esc(s.journal)} · ${s.year}</p><div class="article-links"><a href="${esc(s.doiUrl)}" target="_blank" rel="noopener">DOI</a><a href="${url(s.pdf)}" target="_blank" rel="noopener">${t('PDF', '阅读 PDF')}</a></div>
     ${authorList(s)}<div class="tag-row">${s.areas.map(id => `<a class="tag" href="${areaURL(id)}">${data.areas.find(a => a.id === id).title}</a>`).join('')}</div>
 </aside>
@@ -211,7 +223,7 @@ function studyPage(id) {
     <section class="section wrap">${sectionHead('RELATED STUDIES', t('Follow the connections.', '探索相关研究。'))}<div class="feature-grid">${s.related.filter(id => findStudy(id)).slice(0, 3).map(id => scienceCard(findStudy(id))).join('')}</div></section>`;
 }
 function selectedResearch() {
-  return `<section class="wrap section" id="selected-research">${sectionHead('SELECTED RESEARCH', t('Selected Research', '代表性研究'))}<div class="selected-research-list">${['spark-seq', 'apt-seq', 'blocker-selex'].map(id => scienceCard(findStudy(id), '', true)).join('')}</div></section>
+  return `<section class="wrap section" id="selected-research">${sectionHead('', t('Selected Research', '代表性研究'))}<div class="selected-research-list">${['spark-seq', 'apt-seq', 'blocker-selex'].map(id => scienceCard(findStudy(id), '', true)).join('')}</div></section>
     <section><a class="soft section publications-callout" href="${url('research/publications/')}" aria-labelledby="all-publications-title"><div class="wrap publications-callout-inner"><div><h2 id="all-publications-title">All Publications</h2></div><span class="publications-callout-arrow" aria-hidden="true">&rarr;</span></div></a></section>`;
 }
 function authorList(s, showSources = true) {
@@ -224,11 +236,22 @@ function authorList(s, showSources = true) {
     ${source?.equalPage ? `<a class="author-source" href="${url(source.pdf)}#page=${source.equalPage}" target="_blank" rel="noopener">${t('Equal-contribution note', '共同贡献说明')} · ${t('page', '页')} ${source.equalPage}</a>` : ''}</details>`;
 }
 function pubCard(s) {
-  return `<article class="pub-item">
-    <p class="eyebrow">${esc(s.journal)} · ${s.year}</p><h3><a href="${studyURL(s.id)}">${esc(s.publication.title)}</a></h3><p class="pub-authors">${esc(s.citation)}</p>${authorList(s, false)}<div class="pub-links"><a href="${s.doiUrl}" target="_blank" rel="noopener">DOI</a><a href="${url(s.pdf)}" target="_blank" rel="noopener">PDF</a></div></article>`;
+  const summary = s.publicationSummary && local(s.publicationSummary);
+  return `<details class="pub-item">
+    <summary>
+      <span class="eyebrow">${esc(s.journal)} · ${s.year}</span>
+      <span class="pub-title">${esc(s.publication.title)}</span>
+    </summary>
+    <div class="pub-body">
+      ${summary ? `<p class="pub-summary"><strong>${t('Study summary', '研究概要')}</strong> ${esc(summary)}</p>` : ''}
+      <p class="pub-authors">${esc(s.citation)}</p>
+      ${authorList(s, false)}
+      <div class="pub-links"><a href="${s.doiUrl}" target="_blank" rel="noopener">DOI</a><a href="${url(s.pdf)}" target="_blank" rel="noopener">PDF</a></div>
+    </div>
+  </details>`;
 }
 function publications() {
-  return `${head('RESEARCH / THE COMPLETE RECORD', 'All Publications', t('Read the papers. Follow the ideas.', '阅读论文，追寻科学思路。'))}
+  return `${head('All Publications', t('Read the papers. Follow the ideas.', '阅读论文，追寻科学思路。'))}
     <section class="wrap section publication-section"><form id="filters" class="filter-bar" role="search">
     <label>${t('Search', '搜索')}<input type="search" id="query" name="q" placeholder="${t('Title, author, DOI…', '标题、作者、DOI…')}" value="${esc(params().get('q') || '')}"></label>
     <label>${t('Year', '年份')}<select id="year" name="year"><option value="">${t('All years', '全部年份')}</option>${[...new Set(data.studies.map(s => s.year))].map(y => `<option value="${y}" ${params().get('year') === y ? 'selected' : ''}>${y}</option>`).join('')}</select></label>
@@ -239,21 +262,21 @@ function publications() {
 }
 
 function story() {
-  return `${head('STORY / THE PEOPLE BEHIND DISCOVERY', t('Different minds.<br><em>Shared curiosity.</em>', '不同的思维，<br><em>共同的好奇心。</em>'), t('Science is driven by questions, shaped by ideas, and advanced by people.', '科学由问题驱动，由思想塑造，由人推动。'))}
+  return `${head(t('Different minds.<br><em>Shared curiosity.</em>', '不同的思维，<br><em>共同的好奇心。</em>'), t('Science is driven by questions, shaped by ideas, and advanced by people.', '科学由问题驱动，由思想塑造，由人推动。'))}
     ${piProfile()}
-    <section id="origins" class="section wrap">${sectionHead('03 / WHERE WE COME FROM', t('Many journeys. One mission.', '不同的来路，共同的使命。'))}
+    <section id="origins" class="section wrap">${sectionHead(t('WHERE WE COME FROM', '我们来自哪里'), t('Many journeys. One mission.', '不同的来路，共同的使命。'))}
     <p>${t('Our journeys meet in Hangzhou. Province-level counts include current and former members with recorded hometowns.', '我们的旅程在杭州汇合。人数按省级汇总，包含表格中有家乡记录的现任及已离组成员。')}</p>
     <div class="origins-layout"><div id="origin-map" class="origin-map" aria-label="${t('Team origins by province', '团队家乡省份汇总')}"></div><div class="origin-panel"><div class="origin-list">${data.origins.locations.map(p => `<button data-province="${p.id}" class="origin-chip">${esc(p[lang])}</button>`).join('')}</div>
     <p id="origin-status" class="map-status" role="status"></p></div></div></section>
-    <section id="culture" class="section soft"><div class="wrap">${sectionHead('04 / THE WAY WE WORK', t('One team. All in.', '同一个团队，全心投入。'))}
+    <section id="culture" class="section soft"><div class="wrap">${sectionHead(t('THE WAY WE WORK', '我们的工作方式'), t('One team. All in.', '同一个团队，全心投入。'))}
     ${activityCarousel()}</div></section>${joinCallout()}`;
 }
 function piProfile() {
   const person = data.pi[lang];
   const selectedStudies = data.studies.filter(s => ['cd4-aptamer-cells', 'spark-seq', 'apt-seq'].includes(s.id));
-  return `<section id="pi" class="wrap section pi-profile"><img class="pi-profile-portrait" src="${url('assets/story/pi/qin-wu.webp')}" width="280" height="280" alt="${t('Portrait of Qin Wu', '吴芩研究员肖像')}"><div class="pi-profile-intro"><p class="eyebrow">STORY / PRINCIPAL INVESTIGATOR</p><p class="eyebrow">${t('PRINCIPAL INVESTIGATOR', '课题组负责人')}</p><h2 class="pi-name">Qin Wu / 吴芩</h2><p>${t('Hangzhou Institute of Medicine<br>Chinese Academy of Sciences', '中国科学院杭州医学研究所')}</p><div class="button-row">${link('research/', t('Explore Research', '探索研究'), 'button outline')}<a class="button outline" href="mailto:wuqin@him.cas.cn">${t('Get in touch', '邮件联系')}</a></div></div></section>
-    <section class="wrap section pi-bio-grid"><article><p class="eyebrow">${t('ACADEMIC PROFILE', '学术简介')}</p><h2>${t('Appointments and honors', '任职与荣誉')}</h2><p>${esc(person.bio1)}</p></article><article><p class="eyebrow">${t('RESEARCH', '研究方向')}</p><h2>${t('Research and contributions', '研究与学术贡献')}</h2><p>${esc(person.bio2)}</p></article></section>
-    <section class="wrap section pi-selected"><div class="section-heading"><div><p class="eyebrow">${t('SELECTED PUBLICATIONS', '代表性论文')}</p><h2>${t('Selected studies', '代表性研究')}</h2></div></div><div class="pi-selected-grid">${selectedStudies.map(s => `<article><p class="eyebrow">${esc(s.journal)} · ${esc(s.year)}</p><h3><a href="${studyURL(s.id)}">${esc(local(s.article).title)}</a></h3><p>${esc(s.publication.title)}</p><p class="pi-publication-authors">${esc(s.citation)}</p><div class="button-row">${link(`research/study.html?study=${encodeURIComponent(s.id)}`, t('Read study', '阅读研究解读'))}<a class="publication-link" href="${esc(s.doiUrl)}" target="_blank" rel="noopener">DOI</a></div></article>`).join('')}</div></section>`;
+  return `<section id="pi" class="wrap section pi-profile"><img class="pi-profile-portrait" src="${url('assets/story/pi/qin-wu.webp')}" width="280" height="280" alt="${t('Portrait of Qin Wu', '吴芩研究员肖像')}"><div class="pi-profile-intro"><p class="eyebrow">${t('PRINCIPAL INVESTIGATOR', '课题组负责人')}</p><h2 class="pi-name">Qin Wu / 吴芩</h2><p>${t('Hangzhou Institute of Medicine<br>Chinese Academy of Sciences', '中国科学院杭州医学研究所')}</p><div class="button-row">${link('research/', t('Explore Research', '探索研究'), 'button outline')}<a class="button outline" href="mailto:wuqin@him.cas.cn">${t('Get in touch', '邮件联系')}</a></div></div></section>
+    <section class="wrap section pi-bio-grid"><article><h2>${t('Appointments and honors', '任职与荣誉')}</h2><p>${esc(person.bio1)}</p></article><article><h2>${t('Research and contributions', '研究与学术贡献')}</h2><p>${esc(person.bio2)}</p></article></section>
+    <section class="wrap section pi-selected"><div class="section-heading"><div><h2>${t('Selected studies', '代表性研究')}</h2></div></div><div class="pi-selected-grid">${selectedStudies.map(s => `<article><p class="eyebrow">${esc(s.journal)} · ${esc(s.year)}</p><h3><a href="${studyURL(s.id)}">${esc(local(s.article).title)}</a></h3><p>${esc(s.publication.title)}</p><p class="pi-publication-authors">${esc(s.citation)}</p><div class="button-row">${link(`research/study.html?study=${encodeURIComponent(s.id)}`, t('Read study', '阅读研究解读'))}<a class="publication-link" href="${esc(s.doiUrl)}" target="_blank" rel="noopener">DOI</a></div></article>`).join('')}</div></section>`;
 }
 function carousel(slides, id, vertical = false, delay = 4000) {
   return `<div class="carousel ${vertical ? 'vertical' : ''}" id="${id}" data-delay="${delay}">
@@ -266,8 +289,14 @@ const newsCategories = {
   graduation: { en: 'Graduation', zh: '毕业纪念' }, 'annual-review': { en: 'Annual Review', zh: '年度回顾' },
   conferences: { en: 'Conferences', zh: '会议交流' }, 'new-members': { en: 'New Members', zh: '新成员' }, activities: { en: 'Activities', zh: '团队活动' }
 };
-function newsList(items, scrollLabel = '') {
-  return `<ul class="news-title-list${scrollLabel ? ' news-title-list--scroll' : ''}"${scrollLabel ? ` aria-label="${esc(scrollLabel)}"${items.length > 5 ? ' tabindex="0"' : ''}` : ''}>${items.map(n => `<li data-category="${esc(n.category)}"><a href="${url('news/' + n.id + '.html')}" title="${esc(local(n).title)}">${esc(local(n).title)}</a></li>`).join('')}</ul>`;
+function newsList(items) {
+  return `<ul class="news-title-list">${items.map(n => `<li data-category="${esc(n.category)}"><a href="${url('news/' + n.id + '.html')}" title="${esc(local(n).title)}">${esc(local(n).title)}</a></li>`).join('')}</ul>`;
+}
+function newsTicker(items) {
+  if (!items.length) return '';
+  return `<ul class="news-ticker" aria-label="${t('Latest headlines', '最新动态')}">${items.map((n,i) =>
+    `<li${i ? ' inert' : ''}><a href="${url('news/' + n.id + '.html')}" title="${esc(local(n).title)}"><span>${esc(local(n).title)}</span><time datetime="${esc(n.date)}">${newsDate(n.date)}</time></a></li>`
+  ).join('')}</ul>`;
 }
 function newsDate(date) {
   if (/^\d{4}$/.test(date)) return date;
@@ -297,18 +326,37 @@ function culturePhotos() {
 function cultureMosaic() {
   return `<div class="culture-mosaic" aria-label="${t('Life in the lab photo gallery', '团队生活照片墙')}">${culturePhotos().slice(0, 6).map((p, i) => `<div class="culture-tile" data-photo="${i}"><img src="${url(p.image)}" alt="${esc(p.caption)}" loading="lazy"></div>`).join('')}</div>`;
 }
+function activityDate(a) {
+  const {date, title} = local(a);
+  return date && date !== title && a.category !== 'graduation' ? esc(date) : '';
+}
 function activityCarousel() {
-  return carousel(data.activities.map(a => `<a href="${url('story/activity.html?id=' + encodeURIComponent(a.id))}" class="activity-cover activity-background">${a.image ? `<img class="activity-background-image" src="${url(a.image)}" alt="" loading="lazy">` : ''}<div class="activity-background-copy"><p class="eyebrow">${esc(local(a).date)}</p><h3>${esc(local(a).title)}</h3><p>${esc(local(a).summary)}</p><span class="text-link">${t('View activity', '查看活动')}</span></div></a>`), 'culture-slides', true, 4500) + `<div class="carousel-actions">${link('story/activities/', more(), 'plain-button')}</div>`;
+  return carousel(data.activities.map(a => `<a href="${url('story/activity.html?id=' + encodeURIComponent(a.id))}" class="activity-cover activity-background">${a.image ? `<img class="activity-background-image" src="${url(a.image)}" alt="" loading="lazy">` : ''}<div class="activity-background-copy">${activityDate(a) ? kicker(activityDate(a)) : ''}<h3>${esc(local(a).title)}</h3><p>${esc(local(a).summary)}</p><span class="text-link">${t('View activity', '查看活动')}</span></div></a>`), 'culture-slides', true, 4500) + `<div class="carousel-actions">${link('story/activities/', more(), 'plain-button')}</div>`;
 }
 function culturePage() {
   const categories = [['gatherings', 'Team Gatherings', '团建与节庆'], ['community', 'Scientific Community', '科研社群交流'], ['graduation', 'Graduation', '毕业纪念']];
-  return `${head('STORY / CULTURE', 'Culture', t('Shared moments, gatherings and life in the lab.', '记录团队相聚、共同成长与科研生活。'))}<section class="section wrap">${categories.map(([id, en, zh]) => `<section class="activity-category"><h2>${t(en, zh)}</h2><div class="news-grid">${data.activities.filter(a => a.category === id).map(a => `<article class="news-card"><a class="news-card-media" href="${url('story/activity.html?id=' + a.id)}"><img src="${url(a.image || 'assets/placeholders/news-people.svg')}" alt="${esc(local(a).title)}" loading="lazy"></a><div class="news-card-copy"><p class="eyebrow">${esc(local(a).date)}</p><h3><a href="${url('story/activity.html?id=' + a.id)}">${esc(local(a).title)}</a></h3><p class="news-summary">${esc(local(a).summary)}</p>${link('story/activity.html?id=' + a.id, t('View activity', '查看活动'))}</div></article>`).join('')}</div></section>`).join('')}</section>`;
+  const entry = a => {
+    const { title, summary } = local(a);
+    const year = activityDate(a);
+    return `<li><a class="activity-entry" href="${url('story/activity.html?id=' + encodeURIComponent(a.id))}">
+      ${year ? `<time>${year}</time>` : ''}
+      <div class="activity-description"><h3>${esc(title)}</h3><p>${esc(summary)}</p></div>
+      ${a.image ? `<img src="${url(a.image)}" alt="" loading="lazy">` : ''}
+    </a></li>`;
+  };
+  return `${head('Culture', t('Shared moments, gatherings and life in the lab.', '记录团队相聚、共同成长与科研生活。'))}
+    <div class="section wrap activity-archive">${categories.map(([id, en, zh]) => {
+      const events = data.activities.filter(a => a.category === id)
+        .sort((a, b) => activityDate(b).localeCompare(activityDate(a)));
+      return `<section class="activity-category"><h2>${t(en, zh)}</h2>
+        <ul>${events.map(entry).join('')}</ul></section>`;
+    }).join('')}</div>`;
 }
 function activityPage() {
   const a = data.activities.find(a => String(a.id) === params().get('id'));
   if (!a) return notFound();
   const record = data.activityRecords.find(n => n.id === a.news);
-  return head('STORY / CULTURE / ' + esc(local(a).date), esc(local(a).title)) + '<section class="wrap section prose standalone">' + (a.image ? '<figure class="activity-record-photo"><img src="' + url(a.image) + '" alt="' + esc(record ? local(record.caption) : local(a).title) + '"><figcaption>' + esc(record ? local(record.caption) : local(a).title) + '</figcaption></figure>' : '') + (record ? '<div>' + local(record).body + '</div>' : '<p>' + esc(local(a).summary) + '</p>') + link('story/#culture', t('Back to Culture', '返回团队文化')) + '</section>';
+  return head(esc(local(a).title), '', activityDate(a)) + '<section class="wrap section prose standalone">' + (a.image ? '<figure class="activity-record-photo"><img src="' + url(a.image) + '" alt="' + esc(record ? local(record.caption) : local(a).title) + '"><figcaption>' + esc(record ? local(record.caption) : local(a).title) + '</figcaption></figure>' : '') + (record ? '<div>' + local(record).body + '</div>' : '<p>' + esc(local(a).summary) + '</p>') + link('story/#culture', t('Back to Culture', '返回团队文化')) + '</section>';
 }
 function newsExtras(n) {
   const gallery = (n.gallery || []).map(photo => '<figure><a href="' + url(photo.image) + '" target="_blank" rel="noopener"><img src="' + url(photo.image) + '" alt="' + esc(local(photo.caption)) + '" loading="lazy"></a><figcaption>' + esc(local(photo.caption)) + '</figcaption></figure>').join('');
@@ -317,15 +365,15 @@ function newsExtras(n) {
     + (study ? '<div class="news-study-link">' + link('research/study.html?study=' + encodeURIComponent(study.id), t('Explore the related research', '阅读相关研究')) + '</div>' : '');
 }
 function newsPage(id) {
-  if (!id) return `${head('LAB NOTES / NEWS & MILESTONES', t('Latest News', '最新动态'), t('Discoveries, recognition and moments from the lab.', '记录团队的研究进展、荣誉与重要时刻。'))}<section class="section wrap">${Object.entries(newsCategories).map(([category, label]) => `<section class="news-category"><h2>${esc(local(label))}</h2>${newsList(data.news.filter(n => n.category === category))}</section>`).join('')}</section>`;
+  if (!id) return `${head(t('Latest News', '最新动态'), t('Discoveries, recognition and moments from the lab.', '记录团队的研究进展、荣誉与重要时刻。'))}<section class="section wrap">${Object.entries(newsCategories).map(([category, label]) => `<section class="news-category"><h2>${esc(local(label))}</h2>${newsList(data.news.filter(n => n.category === category))}</section>`).join('')}</section>`;
   const n = [...data.news, ...data.activityRecords].find(n => n.id === id);
   if (!n) return notFound();
   const body = local(n).body.replace(/<p><a class="tool-link"[\s\S]*?<\/p>/g, '')
     .replaceAll('Wu Lab', 'Probing Biology').replaceAll('吴芩课题组', '功能核酸组学团队');
-  return `${head('NEWS / ' + (n.dateKind === 'record' ? t('Archive date: ', '记录日期：') : '') + newsDate(n.date), esc(local(n).title))}<article class="section wrap prose standalone"><figure class="news-detail-media">${newsMedia(n)}${n.showCaption === false ? '' : `<figcaption>${esc(local(n.caption))}</figcaption>`}</figure><div class="news-detail-copy">${body || `<p>${esc(local(n).summary)}</p>`}</div>${newsExtras(n)}${link('news/', t('Back to News', '返回新闻'))}</article>`;
+  return `${head(esc(local(n).title), '', (n.dateKind === 'record' ? t('Archive date: ', '记录日期：') : '') + newsDate(n.date))}<article class="section wrap prose standalone"><figure class="news-detail-media">${newsMedia(n)}${n.showCaption === false ? '' : `<figcaption>${esc(local(n.caption))}</figcaption>`}</figure><div class="news-detail-copy">${body || `<p>${esc(local(n).summary)}</p>`}</div>${newsExtras(n)}${link('news/', t('Back to News', '返回新闻'))}</article>`;
 }
 function resourcesPage() {
-  return `${head('RESOURCES', 'Resources')}<section class="section wrap resource-list">
+  return `${head('Resources')}<section class="section wrap resource-list">
     <article><h2>TNBC</h2><p>${t('Software for triple-negative breast cancer subtyping. A public software release is not yet linked here.', '三阴性乳腺癌分型软件。目前尚未提供可核实的公开软件入口。')}</p>${link('research/study.html?study=glut1-tnbc', t('Related research', '相关研究'))}</article>
     <article><h2>Aptamer Clustering</h2><p>${t('Aptamer sequence clustering software. Documentation and a public release link will be added when available.', '适配体序列聚类软件。文档与公开发布链接将在核实后补充。')}</p></article>
     <article><h2>${t('Selected aptamers', '已筛选的适配体')}</h2><p>${t('Validated sequences and usage information will be listed after review. Refer to the original publications for reported sequences and conditions.', '经核实的序列与使用信息将在整理后公布。目前请参阅原论文中的序列与实验条件。')}</p>${link('research/publications/', 'All Publications')}</article></section>`;
@@ -342,7 +390,7 @@ function join() {
   return `<section class="wrap section join-intro" id="apply"><h1>${t('Bring your curiosity. Join us.', '带上你的好奇心，加入我们。')}</h1><p>${t('We welcome master’s students, doctoral students and postdoctoral researchers across chemistry, biology, computation and medicine. Our open research directions are:', '我们欢迎化学、生物、计算与医学等领域的硕士研究生、博士研究生及博士后，围绕以下四个方向开展研究：')}</p><a class="button" href="mailto:wuqin@him.cas.cn">wuqin@him.cas.cn</a></section><section class="wrap section recruitment-directions">${data.areas.map(a => `<article><h2>${a.title}</h2><h3>${esc(local(a.subtitle))}</h3><p>${esc(local(a.lead))}</p><p>${esc(lang === 'zh' ? a.overviewZh.backgrounds : a.overviewZh.backgroundsEn)}</p>${link('research/' + a.id + '/', t('Explore the direction', '了解研究方向'))}</article>`).join('')}</section>`;
 }
 function notFound() {
-  return `${head('404 / NOT FOUND', t('This story is not here.', '未找到这篇内容。'))}<div class="wrap section">${link('', t('Return home', '返回首页'), 'button')}</div>`;
+  return `${head(t('This story is not here.', '未找到这篇内容。'), '', '404')}<div class="wrap section">${link('', t('Return home', '返回首页'), 'button')}</div>`;
 }
 function render() {
   cleanups.forEach(fn => fn()); cleanups = [];
@@ -372,8 +420,13 @@ function render() {
     const labels = { system: t('Auto', '自动'), light: t('Light', '浅色'), dark: t('Dark', '深色') };
     const next = { system: 'light', light: 'dark', dark: 'system' }[mode];
     const dark = document.documentElement.dataset.theme === 'dark';
+    document.querySelectorAll('.constellation-card source').forEach(source => {
+      source.media = dark ? 'not all' : 'all';
+    });
     document.querySelector('.header-institution').src = url(`assets/branding/${dark ? 'HIMCASlogo2-dark-v2.svg' : 'HIMCASlogo2.png'}`);
     document.querySelector('.target2035-nav img').src = url(`assets/branding/${dark ? 'target2035-header-dark.svg' : 'target2035-header.svg'}`);
+    const homeLogo = document.querySelector('.target-logo img');
+    if (homeLogo) homeLogo.src = url(`assets/branding/target2035-original${dark ? '-dark' : ''}.png`);
     const icon = dark
       ? '<path d="M20.5 13A8.5 8.5 0 0 1 11 3.5 8.5 8.5 0 1 0 20.5 13Z"/>'
       : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>';
@@ -393,20 +446,63 @@ function render() {
     document.querySelector('#language').focus({ preventScroll: true });
   };
   const menu = document.querySelector('#menu');
+  const navGroup = document.querySelector('.research-nav');
+  const toggle = navGroup.querySelector('a');
+  const links = navGroup.querySelector('#research-links');
+  function expandResearch(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    links.hidden = !open;
+  }
+  toggle.onclick = event => {
+    if (links.hidden && (window.innerWidth <= 1200 || event.pointerType === 'touch') && !event.ctrlKey && !event.metaKey) {
+      event.preventDefault();
+      expandResearch(true);
+    }
+  };
+  toggle.onkeydown = event => {
+    if (event.key === 'ArrowDown' || event.key === ' ') {
+      event.preventDefault();
+      expandResearch(true);
+      links.querySelector('a').focus();
+    }
+  };
+  toggle.onpointerenter = event => {
+    if (event.pointerType === 'mouse' && window.innerWidth > 1200) expandResearch(true);
+  };
+  navGroup.onpointerleave = () => {
+    if (!navGroup.contains(document.activeElement)) expandResearch(false);
+  };
+  navGroup.onfocusout = event => {
+    if (!navGroup.contains(event.relatedTarget)) expandResearch(false);
+  };
+  const dismissResearch = event => {
+    if (!navGroup.contains(event.target)) expandResearch(false);
+  };
+  document.addEventListener('click', dismissResearch);
+  cleanups.push(() => document.removeEventListener('click', dismissResearch));
   menu.onclick = () => {
     const open = menu.getAttribute('aria-expanded') !== 'true';
     menu.setAttribute('aria-expanded', String(open));
     document.querySelector('#nav').classList.toggle('open', open);
   };
-  menu.parentElement.onkeydown = event => {
+  const closeNavigation = event => {
     if (event.key === 'Escape') {
+      if (!links.hidden) {
+        expandResearch(false);
+        toggle.focus();
+        return;
+      }
+      if (menu.getAttribute('aria-expanded') !== 'true') return;
       menu.setAttribute('aria-expanded', 'false');
       document.querySelector('#nav').classList.remove('open'); menu.focus();
     }
   };
+  document.addEventListener('keydown', closeNavigation);
+  cleanups.push(() => document.removeEventListener('keydown', closeNavigation));
   initCarousels();
   initCultureMosaic();
   initVisionTransition();
+  initNewsScroll();
   if (type === 'home') initIntroFilm();
   if (type === 'publications') initPublications();
   if (type === 'story') initMap();
@@ -502,6 +598,55 @@ function initVisionTransition() {
     observer.disconnect();
     reduced.removeEventListener('change', motion);
     section.removeEventListener('focusin', reveal);
+  });
+}
+function initNewsScroll() {
+  const list = document.querySelector('.news-ticker');
+  if (!list || list.children.length < 2) return;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const rows = [...list.children];
+  let current = 0, timer, touchX;
+  function show(step) {
+    const old = rows[current];
+    const focused = old.contains(document.activeElement);
+    current = (current + step + rows.length) % rows.length;
+    const next = rows[current];
+    old.inert = true;
+    next.inert = false;
+    if (focused) next.querySelector('a').focus({preventScroll:true});
+    if (!reduced.matches) {
+      const options = {duration:480, easing:'ease-in-out'};
+      old.animate({transform:['translateX(0)', `translateX(${-100 * step}%)`]}, options);
+      next.animate({transform:[`translateX(${100 * step}%)`, 'translateX(0)']}, options);
+    }
+    schedule();
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (document.hidden || reduced.matches || list.matches(':hover, :focus-within')) return;
+    timer = setTimeout(() => show(1), 4000);
+  }
+  list.onkeydown = event => {
+    if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    show(event.key === 'ArrowRight' ? 1 : -1);
+  };
+  list.ontouchstart = e => { touchX = e.touches[0].clientX; clearTimeout(timer); };
+  list.ontouchend = e => {
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 36) show(dx < 0 ? 1 : -1);
+    else schedule();
+  };
+  list.ontouchcancel = list.onmouseleave = schedule;
+  list.onmouseenter = list.onfocusin = () => clearTimeout(timer);
+  list.onfocusout = () => queueMicrotask(schedule);
+  reduced.addEventListener('change', schedule);
+  document.addEventListener('visibilitychange', schedule);
+  schedule();
+  cleanups.push(() => {
+    clearTimeout(timer);
+    reduced.removeEventListener('change', schedule);
+    document.removeEventListener('visibilitychange', schedule);
   });
 }
 function initCarousels() {

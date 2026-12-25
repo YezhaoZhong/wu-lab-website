@@ -1,0 +1,82 @@
+{
+  "cd4-aptamer-cells": {
+    "en": "A CD4-binding aptamer helped engineered cell carriers recruit CD4⁺ T cells in models of triple-negative breast cancer. The response involved MHC class II and changes in the local immune environment. Tumor suppression persisted without CD8⁺ T cells in the models tested. The findings are preclinical.",
+    "zh": "在三阴性乳腺癌模型中，携带 CD4 适配体的工程化细胞促进了 CD4⁺ T 细胞募集，改变了肿瘤局部免疫环境。抑瘤效应与 MHC II 相关，在缺少 CD8⁺ T 细胞时仍可观察到。该结果来自临床前研究。"
+  },
+  "spark-seq": {
+    "en": "SPARK-seq links aptamers to cell-surface targets by measuring how binding changes after individual genes are disrupted. Single-cell profiles revealed candidates for eight surface proteins. Binding differences tracked dissociation rates more closely than equilibrium affinity, helping explain why slowly dissociating aptamers were preferentially recovered. Sequence models also generated variants with improved binding kinetics.",
+    "zh": "SPARK-seq 通过单细胞测序追踪基因扰动后的适配体结合变化，发现了对应八种表面蛋白的候选适配体。差异结合信号与解离速率的关联比与平衡亲和力更强，解释了为何解离较慢的分子更易被保留。研究还利用序列模型生成并验证了动力学特征改善的变体。"
+  },
+  "apt-seq": {
+    "en": "Apt-seq reads surface proteins, glycans and RNA in the same cell. In tumor samples, cells with stronger surface PTK7 signals showed more stemness-associated features. Sialic acid signals rose and then fell during T-cell differentiation. These measurements revealed changes in cell state that RNA alone did not fully capture.",
+    "zh": "Apt-seq 在同一细胞中联合读取表面蛋白、糖链与转录本。肿瘤样本中，表面 PTK7 信号较高的细胞表现出更多干性相关特征。T 细胞分化期间，唾液酸信号先升后降，揭示了仅凭转录本难以完整反映的细胞状态变化。"
+  },
+  "atp-aptamer": {
+    "en": "Structural analysis traced how an ATP-binding DNA aptamer rearranges around its ligand. Hydrogen bonding and base stacking stabilize the complex. Guided by these contacts, the authors modified the central junction and reduced the measured dissociation constant from about 2.7 to 0.7 μM.",
+    "zh": "结构分析揭示了 DNA 适配体识别 ATP 时的构象调整，以及氢键和碱基堆积对复合物的稳定作用。研究据此改造中央连接区，将测得的解离常数从约 2.7 μM 降至 0.7 μM。"
+  },
+  "dnazyme-evolution": {
+    "en": "Chemical modifications inspired by antisense oligonucleotides extended DNAzyme stability in cells. Analysis of RNA cleavage products supported site-specific catalysis rather than a conventional antisense effect alone. In HCT116 cells, lower c-MYC expression coincided with reduced proliferation and increased apoptosis.",
+    "zh": "借鉴反义寡核苷酸的化学修饰提高了 DNAzyme 在细胞内的稳定性。切割产物分析支持位点特异性催化，而非单纯的反义效应。在 HCT116 细胞中，c-MYC 下调伴随增殖减少和凋亡增加。"
+  },
+  "drug-resistance-protocol": {
+    "en": "This protocol describes how to compare small-molecule responses in drug-resistant cancer models. It emphasizes model suitability, comparable growth measurements and independent confirmation of candidate hits. The aim is to distinguish reproducible effects from technical variation, not to establish clinical efficacy.",
+    "zh": "这篇方法文章介绍如何比较耐药肿瘤模型对小分子的反应，重点讨论模型适用性、增殖读数的可比性以及候选结果的独立确认。文章关注如何区分可重复的效应与技术波动，不涉及临床疗效认定。"
+  },
+  "ezh2-rb1": {
+    "en": "The study links EZH2 activity to RB1 expression in triple-negative breast cancer. EZH2 inhibition increased an activation-associated chromatin mark at an intronic enhancer. Deleting the enhancer lowered RB1 RNA and protein levels, supporting its role in regulating RB1 expression.",
+    "zh": "研究探讨了三阴性乳腺癌中 EZH2 与 RB1 表达之间的联系。抑制 EZH2 后，RB1 内含子增强子区域的活化标记增加。删除该增强子则降低了 RB1 的 RNA 和蛋白水平，支持其参与表达调控。"
+  },
+  "interferon-prmt5": {
+    "en": "Interferon signaling was associated with response to PRMT5 inhibition in triple-negative breast cancer models. Combining olaparib with PRMT5 inhibition enhanced antitumor effects in preclinical systems. Immune analyses linked this response to stronger communication between dendritic cells and CD8⁺ T cells.",
+    "zh": "在三阴性乳腺癌模型中，干扰素信号与 PRMT5 抑制剂反应相关。奥拉帕利与 PRMT5 抑制联合使用在临床前模型中增强了抑瘤作用，免疫分析提示这一反应与树突状细胞和 CD8⁺ T 细胞间交流增强有关。"
+  },
+  "ptf-sriapt": {
+    "en": "The inhibitory aptamer PTf-SRiApt disrupted the interaction between SCAF4 and POLR2A in triple-negative breast cancer models. Tumor growth slowed and cell-cycle progression stalled. The study also linked disruption of the interaction to premature transcript termination, enhanced antigen presentation and T-cell infiltration.",
+    "zh": "抑制性适配体 PTf-SRiApt 干扰了三阴性乳腺癌模型中的 SCAF4 与 POLR2A 互作，抑制肿瘤生长并引起细胞周期阻滞。研究还发现互作受阻与转录提前终止、抗原呈递增强和 T 细胞浸润相关。"
+  },
+  "tumor-marker-ms": {
+    "en": "A multiplexed mass spectrometry platform measured thrombin and CA125 in small serum samples. The authors extended the approach to seven cell-surface proteins. Combined marker profiles distinguished four cancer cell types, illustrating how complementary measurements can reveal differences between cells.",
+    "zh": "多重质谱平台在微量血清中检测了凝血酶和 CA125。研究进一步联合读取七种细胞表面蛋白，利用标志物组合区分了四类癌细胞，展示了多通道检测对细胞分型的价值。"
+  },
+  "aptamer-lytacs": {
+    "en": "Aptamer-based lysosome-targeting chimeras directed selected cell-surface proteins toward degradation. Increasing the number of aptamers did not always improve performance. A trivalent design performed best among the single-target constructs tested, while a dual-target design reduced both PTK7 and Met.",
+    "zh": "适配体介导的溶酶体靶向嵌合体促进了特定细胞表面蛋白的降解。增加适配体数量并不总能增强效果。在所测试的单靶点构型中，三价设计表现最佳；双靶点设计则能同时降低 PTK7 和 Met 水平。"
+  },
+  "blocker-selex": {
+    "en": "Blocker-SELEX selects aptamers for their ability to interrupt a protein interaction rather than for binding alone. Aptamers targeting interactions of SCAF4 and SCAF8 with RNA polymerase II affected gene expression and cell proliferation. The approach also yielded blockers of the WDR5–MYC interaction.",
+    "zh": "Blocker-SELEX 将阻断蛋白互作的能力纳入适配体筛选，而不只关注结合。干扰 SCAF4、SCAF8 与 RNA 聚合酶 II 互作的适配体影响了基因表达和细胞增殖。研究还获得了阻断 WDR5 与 MYC 互作的适配体。"
+  },
+  "molecular-medicine-era": {
+    "en": "This perspective examines how molecular measurements can inform diagnosis and intervention. It connects disease classification with molecular recognition, targeted delivery and treatment selection, arguing that finer molecular distinctions become useful when they guide decisions that can be tested clinically.",
+    "zh": "这篇观点文章讨论分子测量如何为诊断和干预提供依据，将疾病分型与分子识别、靶向递送和治疗选择联系起来。文章强调，精细分型的价值在于能否指导可以接受临床检验的决策。"
+  },
+  "prmt1-pd1": {
+    "en": "In mouse models of triple-negative breast cancer, type I PRMT inhibition altered the diversity of tumor-associated T-cell clones. Combining MS023 with PD-1 blockade suppressed tumor growth and showed evidence of immune memory. The study provides preclinical support for investigating the combination.",
+    "zh": "在三阴性乳腺癌小鼠模型中，抑制 I 型 PRMT 改变了肿瘤相关 T 细胞的克隆多样性。MS023 联合 PD-1 阻断抑制肿瘤生长，并呈现免疫记忆效应，为进一步研究这一组合提供了临床前依据。"
+  },
+  "prmt5-vulnerability": {
+    "en": "Paclitaxel-resistant triple-negative breast cancer models revealed a dependency on PRMT5. Inhibiting PRMT5 disrupted AURKB RNA splicing, reduced AURKB protein and impaired mitosis. Combined inhibition of type I PRMTs and PRMT5 further disrupted this pathway in resistant models.",
+    "zh": "紫杉醇耐药的三阴性乳腺癌模型表现出对 PRMT5 的依赖。抑制 PRMT5 会扰乱 AURKB RNA 剪接，降低 AURKB 蛋白水平并影响有丝分裂。联合抑制 I 型 PRMT 和 PRMT5 进一步干扰了这一通路。"
+  },
+  "taf1-bay299": {
+    "en": "The study links TAF1 inhibition to accumulation of endogenous double-stranded RNA and activation of antiviral-like signaling in triple-negative breast cancer cells. Higher PCNA levels correlated with weaker responses to BAY-299, suggesting a candidate marker that requires further validation.",
+    "zh": "研究将三阴性乳腺癌细胞中的 TAF1 抑制与内源性双链 RNA 积累及抗病毒样信号激活联系起来。较高的 PCNA 水平与较弱的 BAY-299 反应相关，其作为反应标志物的价值仍需验证。"
+  },
+  "prmt-viral-mimicry": {
+    "en": "Type I PRMT inhibition disrupted RNA processing in triple-negative breast cancer cells. Double-stranded RNA accumulated, partly from inverted Alu repeats. RNA sensing helped explain the interferon response and growth inhibition, linking altered splicing to a state of viral mimicry.",
+    "zh": "在三阴性乳腺癌细胞中，I 型 PRMT 抑制扰乱了 RNA 加工，导致部分源自倒置重复 Alu 元件的双链 RNA 积累。RNA 感知参与了干扰素响应和生长抑制，为异常剪接与病毒模拟状态之间的联系提供了解释。"
+  },
+  "prmt-review": {
+    "en": "This review examines how protein arginine methyltransferases regulate transcription, splicing, DNA damage responses and metabolism. It considers why different disease contexts create distinct dependencies on these enzymes and how selective chemical probes can help evaluate potential therapeutic targets.",
+    "zh": "这篇综述讨论蛋白质精氨酸甲基转移酶在转录、剪接、DNA 损伤响应和代谢中的作用，分析不同疾病背景下细胞对这些酶的依赖差异，以及如何利用选择性化学探针评估潜在治疗靶点。"
+  },
+  "glut1-tnbc": {
+    "en": "Triple-negative breast cancer cells varied in their dependence on glucose transport through GLUT1. Sensitive models showed higher glycolysis and lower oxidative phosphorylation. RB1 protein levels correlated with sensitivity to GLUT1 inhibition, suggesting a candidate marker of metabolic dependency.",
+    "zh": "不同三阴性乳腺癌细胞对 GLUT1 介导的葡萄糖摄取依赖程度不同。敏感模型呈现较高的糖酵解和较低的氧化磷酸化水平。RB1 蛋白水平与 GLUT1 抑制敏感性相关，提示其可能反映代谢依赖性。"
+  },
+  "bromodomain-toolbox": {
+    "en": "A collection of chemical probes enabled comparisons across bromodomains that recognize acetylated proteins. Breast cancer cells became more sensitive to BRPF2/3 bromodomain inhibition when glucose was scarce or GLUT1 was inhibited. The findings connect chromatin regulation to metabolic conditions.",
+    "zh": "研究利用化学探针比较识别乙酰化蛋白的不同溴结构域。葡萄糖不足或 GLUT1 受抑制时，乳腺癌细胞对 BRPF2/3 溴结构域抑制更敏感，提示染色质调控与代谢环境之间存在联系。"
+  }
+}

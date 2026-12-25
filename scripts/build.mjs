@@ -14,6 +14,7 @@ const asset = value => value?.replace(/^\.\.\//, '') || '';
 const original = read('research-map.json');
 const articles = read('study-articles.json');
 const publications = read('publications.json');
+const summaries = read('publication-summaries.json');
 const authorRecords = read('publication-authors.json');
 for (const publication of publications) {
   const record = authorRecords[publication.doi];
@@ -107,7 +108,7 @@ const studies = Object.entries(original.studies).map(([id, study]) => {
   const pub = publications.find(p => p.doi_url === study.doiUrl);
   if (!pub || !articles[id]) throw new Error(`Missing publication/article: ${id}`);
   return { id, ...study, areas: areas.filter(a => a.studies.includes(id)).map(a => a.id),
-    article: articles[id], publication: pub, cover: asset(study.cover),
+    article: articles[id], publication: pub, publicationSummary: summaries[id], cover: asset(study.cover),
     figureSource: figureSources.find(record => record.doi === pub.doi && asset(record.image) === asset(study.cover)) || null,
     pdf: asset(pub.pdf) };
 }).sort((a, b) => Number(b.year) - Number(a.year) || a.id.localeCompare(b.id));

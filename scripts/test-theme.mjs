@@ -36,5 +36,5 @@ for (const surface of ['paper', 'soft', 'surface']) {
 check('#ffffff', light.cyan, 4.5, 'Light button text');
 assert.match(css, /color-scheme:dark/);
 assert.match(css, /\.button\.outline:hover\{background:var\(--ink\);color:var\(--paper\)/);
-assert.doesNotMatch(css, /filter:\s*(invert|hue-rotate)/);
+assert.doesNotMatch(css, /filter\s*:[^;{}]*(?:invert|hue-rotate)\(/i);
 console.log(`PASS: ${count} palette contrast pairs. This does not replace rendered-page visual QA.`);

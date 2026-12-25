@@ -48,6 +48,10 @@ async function open(route, lang = 'en', reduced = false, enableTranslations = tr
   await new Promise(resolve => setImmediate(resolve));
   check(!errors.length, `${route} ${lang}: ${errors}`);
   check(!w.document.querySelector('.page-head h1 br'), 'Page titles have no forced line breaks');
+  check(!w.document.querySelector('.pi-profile-intro .eyebrow + .eyebrow, .pi-selected .section-heading .eyebrow, #selected-research .section-heading .eyebrow'), 'No duplicate PI or research labels');
+  for (const label of w.document.querySelectorAll('.page-head .eyebrow, .section-heading .eyebrow')) {
+    check(!label.textContent.includes(' / ') && label.textContent.trim().toLowerCase() !== label.nextElementSibling?.textContent.trim().toLowerCase(), `${route}: repeated heading or path: ${label.textContent}`);
+  }
   if (w.document.querySelector('.join-intro')) check(!w.document.querySelector('.page-head'), 'Join Us duplicate title banner removed');
   check(![...w.document.querySelectorAll('a,button')].some(el => el.textContent.includes('\u2197')), 'Buttons and links have no northeast arrows');
   return { w, d:w.document, timers, close:() => w.close() };
@@ -91,7 +95,9 @@ for (const file of htmlFiles()) {
       check(carousel.querySelectorAll('.dot').length === (slides > 1 ? slides : 0), 'Only multiple slides require dots');
     }
     check(c.d.title.includes('Probing Biology') && !c.d.title.includes('Aptomics & Cell Atlas'), 'Browser brand');
-    check(c.d.querySelectorAll('#nav a').length===7, 'Seven navigation links without Publications');
+    check(c.d.querySelectorAll('#nav > a, .research-nav > a').length===7, 'Seven top-level navigation links');
+    assert.deepEqual([...c.d.querySelectorAll('#research-links a')].map(a=>a.pathname),
+      [...baseline.areas, 'publications'].map(id=>'/lab/research/'+id+'/'));
     const targetNav = c.d.querySelector('#nav .target2035-nav');
     check(targetNav?.getAttribute('aria-label')==='Target 2035' && targetNav.href==='https://www.thesgc.org/target2035', 'Target wordmark links to SGC');
     check(c.d.querySelector('footer a[href="https://www.thesgc.org/target2035"]'), 'Footer links to SGC');
@@ -128,8 +134,11 @@ for(const lang of ['en','zh']) {
   check(c.d.querySelector('.hero-copy .handwritten').innerHTML==='Wonder for Science, Wonder in Life.','Single-line punctuated slogan');
   check(c.d.querySelectorAll('.handwritten').length===1,'Slogan only appears once on homepage');
   check(!c.d.querySelector('.hero-bottom'),'Hero discipline list and closer-look link removed');
-  check(c.d.querySelectorAll('.news-title-list--scroll').length===1,'Homepage news uses five-row scrolling list');
-  for(const list of c.d.querySelectorAll('.news-title-list--scroll')) check(list.hasAttribute('tabindex') === (list.children.length>5),'Overflowing homepage news list is keyboard scrollable');
+  const headlines=c.d.querySelector('.news-ticker');
+  check(headlines.querySelectorAll('li:not([inert])').length===1,'One active news headline');
+  const recent=site.news.filter(n=>!n.important || !n.image).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+  assert.deepEqual([...headlines.querySelectorAll('a')].map(a=>a.pathname.split('/').pop()),recent.map(n=>n.id+'.html'));
+  assert.deepEqual([...headlines.querySelectorAll('time')].map(el=>el.dateTime),recent.map(n=>n.date));
   check(c.d.querySelector('#vision') && !c.d.querySelector('#vision .principles'),'Valid vision anchor');
   assert.deepEqual([...c.d.querySelectorAll('.vision-direction')].map(a=>a.dataset.direction),baseline.areas);
   for (const card of c.d.querySelectorAll('.vision-direction')) {
@@ -155,9 +164,15 @@ for(const lang of ['en','zh']) {
   check([...s.timers.values()].some(timer=>timer.ms===4500),'Activities delay 0.5 seconds');s.close();
   const j=await open('join-us/',lang);check(j.d.querySelectorAll('.recruitment-directions article').length===4,'Four recruitment directions');check(!j.d.querySelector('details.admission'),'No duplicate admissions');j.close();
   const n=await open('news/',lang);check(n.d.querySelectorAll('.news-category').length===7,'Seven news categories');check(n.d.querySelectorAll('.news-title-list li').length===site.news.length,'All news titles');check(!n.d.querySelector('main img,.news-summary'),'Title-only news list');
-  check(!n.d.querySelector('.news-title-list--scroll'),'Standalone news shows full category lists');
+  check(!n.d.querySelector('.news-ticker'),'Standalone news shows full category lists');
   n.close();
-  const a=await open('story/activities/',lang);check(a.d.querySelectorAll('.activity-category').length===3,'Three activity groups');check(a.d.querySelectorAll('.news-card').length===10,'All activities');a.close();
+  const a=await open('story/activities/',lang);
+  check(a.d.querySelectorAll('.activity-category').length===3,'Three activity groups');
+  check(!a.d.querySelector('.news-card,.news-grid'),'Activities use rows rather than news cards');
+  const entries = [...a.d.querySelectorAll('.activity-category li > a.activity-entry')];
+  assert.deepEqual(entries.map(e=>e.href.split('?id=')[1]).sort(),site.activities.map(e=>String(e.id)).sort());
+  check(a.d.querySelectorAll('.activity-entry img').length===site.activities.filter(e=>e.image).length,'No placeholder photos');
+  a.close();
 }
 for(const activity of site.activities){const c=await open('story/activity.html?id='+activity.id);check(c.d.querySelectorAll('main img').length===(activity.image?1:0),'One representative photo');if(activity.image)check(c.d.querySelector('main img').src.endsWith(activity.image),'Cover and detail share photo');c.close();}
 const pubs=await open('research/publications/?year=2025&area=discover');
@@ -167,6 +182,12 @@ check(!pubs.d.querySelector('#pub-results img,[data-mode]'),'Text-only publicati
 check(pubs.d.querySelector('#nav a[aria-current="page"]').textContent==='Research','Publication page belongs to Research navigation');
 check(!pubs.d.querySelector('.full-authors a'),'Publication author lists omit source links');
 for (const item of pubs.d.querySelectorAll('.pub-item')) {
+  check(!item.open && !item.querySelector('a[href*="study.html"]'), 'Collapsed without a study redirect');
+  const title = item.querySelector('.pub-title');
+  title.click();
+  check(item.open && item.querySelector('.pub-summary')?.textContent.length > 60, 'Title opens an inline study summary');
+  title.click();
+  check(!item.open, 'Title collapses summary');
   check(item.querySelector('.full-authors p')?.textContent.trim(), 'Full author names retained');
   assert.deepEqual([...item.querySelectorAll('.pub-links a')].map(a=>a.textContent), ['DOI','PDF']);
 }
